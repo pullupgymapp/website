@@ -6,59 +6,210 @@
   <title>Pull Up</title>
   <meta name="description" content="Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.">
   <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://pullupgym.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pull Up">
+  <meta property="og:url" content="https://pullupgym.app/">
+  <meta property="og:title" content="Pull Up">
+  <meta property="og:description" content="Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.">
+  <meta property="og:image" content="https://pullupgym.app/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Pull Up app icon, the line Get your ass in the gym, and a phone with TikTok, Instagram and YouTube locked.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preload" href="fonts/Geist-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home.css">
+  <script>
+    // Motion runs unless Reduce Motion is on. If home.js never arrives, show everything in place.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.classList.add('motion');
+        setTimeout(function () { if (!window.pullUpHome) root.classList.remove('motion'); }, 4000);
+      }
+    })();
+  </script>
+  <script src="home.js" defer></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="logo" href="./" aria-label="Pull Up home"><img src="images/logo.svg" alt="Pull Up" width="118" height="32"></a>
-      <nav aria-label="Main"><a href="support/">Support</a></nav>
+<body class="home">
+  <header class="nav" data-theme="light">
+    <div class="nav-inner container">
+      <a class="nav-logo" href="./" aria-label="Pull Up home"></a>
+      <div class="nav-actions">
+        <a class="nav-link" href="support/">Support</a>
+        <span class="nav-pill">Coming soon</span>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="hero container">
-      <div class="intro">
-        <img class="app-icon" src="images/app-icon.png" alt="" width="72" height="72">
-        <div class="copy">
-          <h1 class="headline">Get your ass in the gym.</h1>
-          <p class="subline">Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.</p>
-        </div>
-        <p class="pill">Coming soon to the App Store.</p>
+    <section class="hero" data-nav="light">
+      <div class="hero-intro">
+        <img class="hero-icon rise" style="--i: 0" src="images/app-icon.webp" alt="" width="288" height="288">
+        <h1 class="hero-title rise" style="--i: 1">Get your ass<br class="m"> in<br class="d"> the gym.</h1>
+        <p class="hero-sub rise" style="--i: 2">Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.</p>
+        <p class="pill rise" style="--i: 3">Coming soon to the App Store.</p>
       </div>
-      <div class="phone-holder">
-        <div class="phone">
-          <img src="images/home-screen.png" alt="Pull Up’s Home screen" width="402" height="874">
+      <div class="film" data-film>
+        <div class="film-frame">
+          <picture>
+            <source media="(max-width: 734px) and (orientation: portrait)" srcset="images/film-tall.webp" width="1080" height="1920">
+            <img class="film-still" src="images/film-wide.webp" alt="" width="1920" height="1080" fetchpriority="high">
+          </picture>
+          <video class="film-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+          <button class="film-control" type="button" aria-label="Pause the film" hidden></button>
         </div>
       </div>
     </section>
 
-    <section class="how container" aria-labelledby="how-title">
-      <h2 id="how-title" class="section-title">How we snap you out of doomscrolling.</h2>
-      <ol class="steps">
-        <li class="step"><span class="step-num" aria-hidden="true">1</span><p>You’re doomscrolling.</p></li>
-        <li class="step"><span class="step-num" aria-hidden="true">2</span><p>30 min before gym, apps lock.</p></li>
-        <li class="step"><span class="step-num" aria-hidden="true">3</span><p>Confirm arrival at gym.</p></li>
-        <li class="step"><span class="step-num" aria-hidden="true">4</span><p>Apps unblock.</p></li>
-      </ol>
+    <section class="night" data-nav="dark" data-scene>
+      <div class="photo">
+        <img srcset="images/photos/night-1000.webp 1000w, images/photos/night-1600.webp 1600w, images/photos/night-2400.webp 2400w" sizes="(max-width: 734px) 1140px, 100vw" src="images/photos/night-1600.webp" alt="" width="2400" height="1600" loading="lazy" decoding="async">
+      </div>
+      <div class="fade fade-top"></div>
+      <div class="fade fade-bottom"></div>
+      <h2 class="night-line reveal" data-reveal>You’re<br class="m"> doomscrolling.</h2>
     </section>
 
-    <ul class="features container" aria-label="Features">
-      <li class="feature">
-        <svg viewBox="-2 -2 24 24" aria-hidden="true"><path fill="#0A0A0A" d="M6.75 17.6775C5.73611 17.2397 4.85417 16.6458 4.10417 15.8958C3.35417 15.1458 2.76056 14.2639 2.32333 13.25C1.88611 12.2361 1.66722 11.1528 1.66667 10C1.66611 8.84722 1.885 7.76389 2.32333 6.75C2.76167 5.73611 3.35528 4.85417 4.10417 4.10417C4.85306 3.35417 5.735 2.76056 6.75 2.32333C7.765 1.88611 8.84833 1.66722 10 1.66667C11.1517 1.66611 12.235 1.885 13.25 2.32333C14.265 2.76167 15.1469 3.35528 15.8958 4.10417C16.6447 4.85306 17.2386 5.735 17.6775 6.75C18.1164 7.765 18.335 8.84833 18.3333 10C18.3317 11.1517 18.1128 12.235 17.6767 13.25C17.2406 14.265 16.6469 15.1469 15.8958 15.8958C15.1447 16.6447 14.2628 17.2386 13.25 17.6775C12.2372 18.1164 11.1539 18.335 10 18.3333C8.84611 18.3317 7.76278 18.1136 6.75 17.6775ZM10 16.6667C10.75 16.6667 11.4722 16.5453 12.1667 16.3025C12.8611 16.0597 13.5 15.7089 14.0833 15.25L4.75 5.91667C4.29167 6.5 3.94083 7.13889 3.6975 7.83333C3.45417 8.52778 3.33278 9.25 3.33333 10C3.33333 11.8611 3.97917 13.4375 5.27083 14.7292C6.5625 16.0208 8.13889 16.6667 10 16.6667ZM15.25 14.0833C15.7083 13.5 16.0592 12.8611 16.3025 12.1667C16.5458 11.4722 16.6672 10.75 16.6667 10C16.6667 8.13889 16.0208 6.5625 14.7292 5.27083C13.4375 3.97917 11.8611 3.33333 10 3.33333C9.25 3.33333 8.52778 3.45472 7.83333 3.6975C7.13889 3.94028 6.5 4.29111 5.91667 4.75L15.25 14.0833Z"/></svg>
-        <span>Temporarily block distracting apps</span>
-      </li>
-      <li class="feature">
-        <svg viewBox="-4.508 -2.754 24 24" aria-hidden="true"><g fill="none" stroke="#0A0A0A" stroke-width="1.65"><path d="M14.1583 7.49167C14.1583 12.9083 7.49167 17.4917 7.49167 17.4917C7.49167 17.4917 0.825 12.9083 0.825 7.49167C0.825 5.72356 1.52738 4.02786 2.77762 2.77762C4.02786 1.52738 5.72356 0.825 7.49167 0.825C9.25978 0.825 10.9555 1.52738 12.2057 2.77762C13.456 4.02786 14.1583 5.72356 14.1583 7.49167Z"/><path d="M9.99167 7.49167C9.99167 8.15471 9.72828 8.79059 9.25943 9.25943C8.79059 9.72827 8.15471 9.99167 7.49167 9.99167C6.82863 9.99167 6.19274 9.72827 5.7239 9.25943C5.25506 8.79059 4.99167 8.15471 4.99167 7.49167C4.99167 6.82863 5.25506 6.19274 5.7239 5.7239C6.19274 5.25506 6.82863 4.99167 7.49167 4.99167C8.15471 4.99167 8.79059 5.25506 9.25943 5.7239C9.72828 6.19274 9.99167 6.82863 9.99167 7.49167Z"/></g></svg>
-        <span>Gym location accountability</span>
-      </li>
-      <li class="feature">
-        <svg viewBox="-2 -2 24 24" aria-hidden="true"><path fill="#0A0A0A" d="M9.21 12.0326H6.3846C6.2174 12.0326 6.082 12.168 6.082 12.3352V16.722C6.082 16.8892 6.2174 17.0246 6.3846 17.0246H9.21C9.3772 17.0246 9.5124 16.8892 9.5124 16.722V12.335C9.5124 12.1678 9.377 12.0326 9.21 12.0326ZM13.6154 2.9756H10.79C10.6228 2.9756 10.4874 3.111 10.4874 3.2782V16.7218C10.4874 16.889 10.6228 17.0244 10.79 17.0244H13.6154C13.7826 17.0244 13.918 16.889 13.918 16.7218V3.2782C13.918 3.111 13.7826 2.9756 13.6154 2.9756ZM18.0434 7.0598H15.218C15.0508 7.0598 14.9154 7.1952 14.9154 7.3624V16.7218C14.9154 16.889 15.0508 17.0244 15.218 17.0244H18.0432C18.2104 17.0244 18.3458 16.889 18.3458 16.7218V7.3624C18.3458 7.1954 18.2104 7.0598 18.0434 7.0598ZM4.782 7.0598H1.9566C1.7894 7.0598 1.654 7.1952 1.654 7.3624V16.7218C1.654 16.889 1.7894 17.0244 1.9566 17.0244H4.782C4.9492 17.0244 5.0846 16.889 5.0846 16.7218V7.3624C5.0846 7.1954 4.9492 7.0598 4.782 7.0598Z"/></svg>
-        <span>Progress tracking</span>
-      </li>
-    </ul>
+    <section class="act1" data-nav="dark" data-scene="act1">
+      <div class="act1-stage">
+        <div class="act1-comp">
+          <h2 class="act1-title reveal" data-reveal>We hold you to it.<br><span>30 min before gym,<br class="m"> apps lock.</span></h2>
+          <div class="act1-art" role="img" aria-label="A reminder: Gym in 30 minutes. Your apps are locked until you check in. TikTok, Instagram and YouTube are locked.">
+            <div class="phone">
+              <div class="screen">
+                <img class="scr-home" src="images/screens/home.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+                <img class="scr-lock" src="images/screens/lock.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="act1-tiles">
+              <div class="tile">
+                <div class="tile-icon"><img src="images/apps/tiktok.svg" alt=""></div>
+                <span class="tile-lock"></span>
+                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
+              </div>
+              <div class="tile">
+                <div class="tile-icon"><img src="images/apps/instagram.svg" alt=""></div>
+                <span class="tile-lock"></span>
+                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
+              </div>
+              <div class="tile tile-youtube">
+                <div class="tile-icon"><img src="images/apps/youtube.svg" alt=""></div>
+                <span class="tile-lock"></span>
+                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
+              </div>
+            </div>
+            <div class="notif">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top">
+                  <span class="notif-title">Gym in 30 minutes</span>
+                  <span class="notif-time">now</span>
+                </div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showup" data-nav="dark" data-scene>
+      <div class="photo">
+        <img srcset="images/photos/gym-1000.webp 1000w, images/photos/gym-1600.webp 1600w, images/photos/gym-2400.webp 2400w" sizes="(max-width: 734px) 1080px, 100vw" src="images/photos/gym-1600.webp" alt="" width="2400" height="1600" loading="lazy" decoding="async">
+      </div>
+      <div class="fade fade-top"></div>
+      <div class="fade shade"></div>
+      <h2 class="showup-title" data-reveal>Show up.</h2>
+      <div class="checkin" data-reveal aria-hidden="true">
+        <span class="ring ring-1"></span>
+        <span class="ring ring-2"></span>
+        <span class="ring ring-3"></span>
+        <span class="pin"><img src="images/pin.svg" alt=""></span>
+      </div>
+    </section>
+
+    <section class="cards" data-nav="light">
+      <div class="cards-row container">
+        <article class="card card-checkin" data-reveal>
+          <h2 class="card-line">Confirm arrival at gym.</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen">
+              <img class="scr-search" src="images/screens/checkin-search.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+              <img class="scr-found" src="images/screens/checkin-found.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </article>
+        <article class="card card-unlock" data-reveal style="--d: 0.12s">
+          <h2 class="card-line">After your workout,<br> apps unlock.</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen">
+              <img class="scr-promise" src="images/screens/promise.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+              <img class="scr-unlocked" src="images/screens/unlocked.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
+            </div>
+            <div class="card-tiles">
+              <div class="tile"><div class="tile-icon"><img src="images/apps/tiktok.svg" alt=""></div></div>
+              <div class="tile"><div class="tile-icon"><img src="images/apps/instagram.svg" alt=""></div></div>
+              <div class="tile tile-youtube"><div class="tile-icon"><img src="images/apps/youtube.svg" alt=""></div></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="addup" data-nav="light">
+      <h2 class="addup-title reveal" data-reveal>Watch it add up.</h2>
+      <div class="bento container">
+        <div class="bento-row bento-row-1">
+          <div class="box box-streak" data-reveal>
+            <p class="streak-count" aria-hidden="true" data-count="134">134</p>
+            <p class="streak-label"><span class="sr-only">134 </span>Day streak</p>
+            <div class="chain" aria-hidden="true">
+              <img class="chain-rest" src="images/chain-rest.svg" alt="">
+              <img class="chain-top" src="images/chain-top.svg" alt="">
+              <img class="chain-gap" src="images/chain-gap.svg" alt="">
+            </div>
+          </div>
+          <div class="box box-promise" data-reveal style="--d: 0.1s">
+            <img src="images/promise-kept.webp" alt="Promise kept screen in Pull Up" width="1320" height="1470" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="bento-row bento-row-2">
+          <div class="box box-widgets" data-reveal>
+            <img class="w-medium" src="images/widgets/challenge-medium.webp" alt="Pull Up widgets" width="1092" height="510" loading="lazy" decoding="async">
+            <img src="images/widgets/today-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
+            <img src="images/widgets/streak-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
+          </div>
+          <div class="box box-month" data-reveal style="--d: 0.1s">
+            <div class="month" data-month>
+              <img class="month-base" src="images/widgets/challenge-large.webp" alt="Month widget" width="1092" height="1146" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" data-nav="dark" data-scene>
+      <div class="photo">
+        <img srcset="images/photos/chalk-1000.webp 1000w, images/photos/chalk-1600.webp 1600w" sizes="(max-width: 734px) 960px, 100vw" src="images/photos/chalk-1600.webp" alt="" width="1600" height="1067" loading="lazy" decoding="async">
+      </div>
+      <div class="fade fade-top"></div>
+      <div class="fade fade-bottom"></div>
+      <div class="signoff">
+        <div class="signoff-tilt">
+          <div class="signoff-icon">
+            <img src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+            <span class="shine"></span>
+          </div>
+        </div>
+        <h2 class="signoff-line reveal" data-reveal>Show up.<br class="m"> Every time.</h2>
+        <p class="pill pill-dark reveal" data-reveal style="--d: 0.12s">Coming soon to the App Store.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

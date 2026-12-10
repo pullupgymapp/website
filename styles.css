@@ -1,6 +1,6 @@
-/* Pull Up website. Matches the Figma draft: Pull Up Designs › Website.
-   Phone layout below 768px (the 402-wide frames), desktop from 1200px (the 1440-wide frames).
-   Line heights are whole pixels because Figma rounds them. */
+/* Pull Up website: what every page shares (fonts, top bar, footer, and the
+   Support, Privacy and Terms pages). The home page adds home.css.
+   Matches the Figma drafts in Pull Up Designs › Website. */
 
 @font-face {
   font-family: "Geist";
@@ -29,18 +29,29 @@
 :root {
   --ink: #0a0a0a;
   --ink-55: rgba(10, 10, 10, 0.55);
-  --ink-40: rgba(10, 10, 10, 0.4);
   --line: rgba(10, 10, 10, 0.1);
   --surface: #f2f4f5;
-  --pad: 20px;
+  --green: #13ae0b;
+
+  /* One Figma pixel. Computers follow the 1440-wide frame: the 1200-wide
+     content keeps its size down to 1264-wide windows, then shrinks to fit. */
+  --u: min(1px, max(100vw / 1440, (100vw - 64px) / 1200));
+
+  /* The app's spring: response 0.32 s, damping 0.62 (settles in 0.57 s) */
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --spring-time: 0.567s;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 768px) {
-  :root { --pad: 48px; }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.067, 0.223, 0.414, 0.603, 0.767, 0.896, 0.988, 1.045, 1.075, 1.084, 1.079, 1.066, 1.05, 1.034, 1.02, 1.009, 1.001, 0.996, 0.994, 0.993, 0.993, 0.994, 0.996, 0.997, 0.998, 0.999, 1, 1);
+  }
 }
 
-@media (min-width: 1200px) {
-  :root { --pad: 120px; }
+/* Phones follow the 402-wide frame, shrinking only below 375 */
+@media (max-width: 734px) {
+  :root { --u: min(1px, 100vw / 375); }
 }
 
 *,
@@ -51,6 +62,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -74,10 +86,13 @@ main {
 
 h1,
 h2,
+h3,
 p,
 ol,
 ul {
   margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 ol,
@@ -91,193 +106,149 @@ a {
   text-decoration: none;
 }
 
-img {
+img,
+video {
   display: block;
   max-width: 100%;
 }
 
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .container {
-  width: 100%;
-  max-width: calc(1200px + 2 * var(--pad));
-  margin: 0 auto;
-  padding-left: var(--pad);
-  padding-right: var(--pad);
+  width: calc(1200 * var(--u));
+  margin-left: auto;
+  margin-right: auto;
 }
 
-/* Header */
-
-.site-header .container {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+@media (max-width: 734px) {
+  .container {
+    width: auto;
+    margin: 0;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }
 
-.logo {
-  display: block;
+/* Line breaks that only apply on computers (d) or on phones (m) */
+@media (min-width: 735px) {
+  br.m { display: none; }
 }
 
-.logo img {
-  width: 118px;
-  height: 32px;
-}
-
-.site-header nav {
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 20px;
-}
-
-/* Hero */
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding-top: 32px;
-  padding-bottom: 56px;
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-.app-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 14.2px;
-}
-
-.copy {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* max-width keeps the line break after "in", as in Figma, at every width */
-.headline {
-  max-width: 8em;
-  font-weight: 600;
-  font-size: 48px;
-  line-height: 48px;
-  letter-spacing: -0.03em;
-}
-
-.subline {
-  font-size: 17px;
-  line-height: 26px;
-  color: var(--ink-55);
+@media (max-width: 734px) {
+  br.d { display: none; }
 }
 
 .pill {
-  align-self: flex-start;
+  display: inline-block;
   padding: 12px 20px;
   border-radius: 100px;
   background: var(--surface);
   font-weight: 500;
   font-size: 16px;
   line-height: 21px;
+  white-space: nowrap;
 }
 
-.phone-holder {
+/* Top bar: frosted white, and dark over the dark parts of the home page */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 -1px rgba(10, 10, 10, 0.08);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+}
+
+.nav[data-theme="dark"] {
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 -1px rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.nav-inner {
+  height: 100%;
   display: flex;
-  justify-content: center;
-  padding-top: 8px;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.phone {
-  flex: none;
-  width: 289.6px;
-  max-width: 100%;
-  padding: 8px;
-  border-radius: 46.4px;
-  background: var(--ink);
-  box-shadow: 0 19.2px 44.8px rgba(0, 0, 0, 0.14);
+.nav-logo {
+  display: block;
+  width: 118px;
+  height: 32px;
+  background: currentColor;
+  -webkit-mask: url("images/logo.svg") center / contain no-repeat;
+  mask: url("images/logo.svg") center / contain no-repeat;
 }
 
-.phone img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 342 / 743;
-  object-fit: cover;
-  border-radius: 38.4px;
-}
-
-/* How it works */
-
-.how {
+.nav-actions {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-bottom: 56px;
+  align-items: center;
+  gap: 28px;
 }
 
-.section-title {
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 33px;
-  letter-spacing: -0.027em;
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 28px;
-  border-radius: 24px;
-  background: var(--surface);
-}
-
-.step-num {
+.nav-link {
   font-weight: 500;
   font-size: 15px;
   line-height: 20px;
-  color: var(--ink-40);
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
 }
 
-.step p {
-  font-weight: 600;
-  font-size: 22px;
-  line-height: 26px;
-  letter-spacing: -0.02em;
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  opacity: 1;
 }
 
-/* Features */
-
-.features {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  padding-bottom: 56px;
-}
-
-.feature {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-
-.feature svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-}
-
-.feature span {
+.nav-pill {
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: var(--ink);
+  color: #fff;
   font-weight: 500;
-  font-size: 18px;
-  line-height: 23px;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.nav[data-theme="dark"] .nav-pill {
+  background: #fff;
+  color: var(--ink);
+}
+
+@media (max-width: 734px) {
+  .nav { height: 56px; }
+}
+
+/* Narrow phones: a little less space between the links, and below 371 px
+   only Support stays, so nothing runs into the logo */
+@media (max-width: 385px) {
+  .nav-actions { gap: 20px; }
+}
+
+@media (max-width: 370px) {
+  .nav-pill { display: none; }
 }
 
 /* Support, Privacy and Terms */
@@ -296,6 +267,7 @@ img {
 }
 
 .doc p {
+  max-width: 720px;
   font-size: 17px;
   line-height: 26px;
 }
@@ -309,18 +281,28 @@ img {
   text-decoration: underline;
 }
 
+@media (min-width: 735px) {
+  .doc { padding-top: 120px; padding-bottom: 200px; }
+  .doc-title { font-size: 64px; line-height: 67px; margin-bottom: 52px; }
+  .doc p { font-size: 20px; line-height: 30px; }
+  .doc p + p { margin-top: 20px; }
+}
+
 /* Footer */
 
 .site-footer {
-  border-top: 1px solid var(--line);
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  box-shadow: inset 0 1px var(--line);
 }
 
 .site-footer .container {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding-top: 32px;
-  padding-bottom: 48px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 48px;
+  padding-bottom: 64px;
 }
 
 .brand {
@@ -343,7 +325,7 @@ img {
 
 .footer-links {
   display: flex;
-  gap: 24px;
+  gap: 32px;
 }
 
 .footer-links a {
@@ -352,63 +334,12 @@ img {
   line-height: 20px;
 }
 
-/* Tablet and up */
-
-@media (min-width: 768px) {
-  .site-header .container { height: 88px; }
-  .site-header .logo img { width: 147.5px; height: 40px; }
-  .site-header nav { font-size: 16px; line-height: 21px; }
-
-  .hero { gap: 56px; padding-top: 64px; padding-bottom: 96px; }
-  .app-icon { width: 72px; height: 72px; border-radius: 16px; }
-  .copy { gap: 20px; }
-  .headline { font-size: 64px; line-height: 64px; }
-  .subline { font-size: 20px; line-height: 30px; }
-  .phone-holder { padding-top: 0; }
-  .phone { width: 362px; padding: 10px; border-radius: 58px; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.14); }
-  .phone img { border-radius: 48px; }
-
-  .how { gap: 40px; padding-bottom: 96px; }
-  .section-title { font-size: 40px; line-height: 44px; letter-spacing: -0.025em; }
-  .steps { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .step { min-height: 200px; justify-content: space-between; gap: 40px; }
-  .step p { font-size: 26px; line-height: 31px; }
-
-  .features { grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 96px; }
-  .feature span { font-size: 20px; line-height: 26px; }
-
-  .doc { padding-top: 120px; padding-bottom: 200px; }
-  .doc-title { font-size: 64px; line-height: 67px; margin-bottom: 52px; }
-  .doc p { font-size: 20px; line-height: 30px; }
-  .doc p + p { margin-top: 20px; }
-
+@media (max-width: 734px) {
   .site-footer .container {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding-top: 48px;
-    padding-bottom: 64px;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 32px;
+    padding-bottom: 48px;
   }
-  .footer-links { gap: 32px; }
-}
-
-/* Side by side hero */
-
-@media (min-width: 1024px) {
-  .hero { flex-direction: row; align-items: center; justify-content: space-between; gap: 80px; }
-  .intro { flex: 0 1 600px; min-width: 0; }
-  .phone-holder { flex: none; }
-}
-
-/* Desktop */
-
-@media (min-width: 1200px) {
-  .hero { padding-top: 80px; padding-bottom: 120px; }
-  .headline { font-size: 80px; line-height: 80px; }
-
-  .how { gap: 48px; padding-bottom: 120px; }
-  .section-title { font-size: 48px; line-height: 53px; }
-  .steps { grid-template-columns: repeat(4, 1fr); }
-
-  .features { padding-bottom: 120px; }
+  .footer-links { gap: 24px; }
 }
