@@ -1,0 +1,414 @@
+/* Pull Up website. Matches the Figma draft: Pull Up Designs › Website.
+   Phone layout below 768px (the 402-wide frames), desktop from 1200px (the 1440-wide frames).
+   Line heights are whole pixels because Figma rounds them. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/Geist-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/Geist-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/Geist-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #0a0a0a;
+  --ink-55: rgba(10, 10, 10, 0.55);
+  --ink-40: rgba(10, 10, 10, 0.4);
+  --line: rgba(10, 10, 10, 0.1);
+  --surface: #f2f4f5;
+  --pad: 20px;
+}
+
+@media (min-width: 768px) {
+  :root { --pad: 48px; }
+}
+
+@media (min-width: 1200px) {
+  :root { --pad: 120px; }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 21px;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--pad));
+  margin: 0 auto;
+  padding-left: var(--pad);
+  padding-right: var(--pad);
+}
+
+/* Header */
+
+.site-header .container {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: block;
+}
+
+.logo img {
+  width: 118px;
+  height: 32px;
+}
+
+.site-header nav {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* Hero */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.app-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14.2px;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* max-width keeps the line break after "in", as in Figma, at every width */
+.headline {
+  max-width: 8em;
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 48px;
+  letter-spacing: -0.03em;
+}
+
+.subline {
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink-55);
+}
+
+.pill {
+  align-self: flex-start;
+  padding: 12px 20px;
+  border-radius: 100px;
+  background: var(--surface);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 21px;
+}
+
+.phone-holder {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.phone {
+  flex: none;
+  width: 289.6px;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 46.4px;
+  background: var(--ink);
+  box-shadow: 0 19.2px 44.8px rgba(0, 0, 0, 0.14);
+}
+
+.phone img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 342 / 743;
+  object-fit: cover;
+  border-radius: 38.4px;
+}
+
+/* How it works */
+
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 56px;
+}
+
+.section-title {
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 33px;
+  letter-spacing: -0.027em;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.step-num {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink-40);
+}
+
+.step p {
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+
+/* Features */
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding-bottom: 56px;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.feature svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.feature span {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 23px;
+  letter-spacing: -0.01em;
+}
+
+/* Support, Privacy and Terms */
+
+.doc {
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+
+.doc-title {
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 42px;
+  letter-spacing: -0.03em;
+  margin-bottom: 36px;
+}
+
+.doc p {
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.doc p + p {
+  margin-top: 14px;
+}
+
+.doc a {
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+/* Footer */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+}
+
+.site-footer .container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.brand img {
+  width: 118px;
+  height: 32px;
+}
+
+.brand a {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink-55);
+}
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+
+.footer-links a {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* Tablet and up */
+
+@media (min-width: 768px) {
+  .site-header .container { height: 88px; }
+  .site-header .logo img { width: 147.5px; height: 40px; }
+  .site-header nav { font-size: 16px; line-height: 21px; }
+
+  .hero { gap: 56px; padding-top: 64px; padding-bottom: 96px; }
+  .app-icon { width: 72px; height: 72px; border-radius: 16px; }
+  .copy { gap: 20px; }
+  .headline { font-size: 64px; line-height: 64px; }
+  .subline { font-size: 20px; line-height: 30px; }
+  .phone-holder { padding-top: 0; }
+  .phone { width: 362px; padding: 10px; border-radius: 58px; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.14); }
+  .phone img { border-radius: 48px; }
+
+  .how { gap: 40px; padding-bottom: 96px; }
+  .section-title { font-size: 40px; line-height: 44px; letter-spacing: -0.025em; }
+  .steps { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .step { min-height: 200px; justify-content: space-between; gap: 40px; }
+  .step p { font-size: 26px; line-height: 31px; }
+
+  .features { grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 96px; }
+  .feature span { font-size: 20px; line-height: 26px; }
+
+  .doc { padding-top: 120px; padding-bottom: 200px; }
+  .doc-title { font-size: 64px; line-height: 67px; margin-bottom: 52px; }
+  .doc p { font-size: 20px; line-height: 30px; }
+  .doc p + p { margin-top: 20px; }
+
+  .site-footer .container {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+  .footer-links { gap: 32px; }
+}
+
+/* Side by side hero */
+
+@media (min-width: 1024px) {
+  .hero { flex-direction: row; align-items: center; justify-content: space-between; gap: 80px; }
+  .intro { flex: 0 1 600px; min-width: 0; }
+  .phone-holder { flex: none; }
+}
+
+/* Desktop */
+
+@media (min-width: 1200px) {
+  .hero { padding-top: 80px; padding-bottom: 120px; }
+  .headline { font-size: 80px; line-height: 80px; }
+
+  .how { gap: 48px; padding-bottom: 120px; }
+  .section-title { font-size: 48px; line-height: 53px; }
+  .steps { grid-template-columns: repeat(4, 1fr); }
+
+  .features { padding-bottom: 120px; }
+}
