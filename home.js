@@ -1,6 +1,6 @@
-/* Pull Up website: the home page's film, top bar and motion.
+/* Pull Up website: the home page's steps, film, top bar and motion.
    Motion runs only when the page head added html.motion (Reduce Motion off);
-   the film button and the top bar work either way. */
+   the film button, the top bar and the cards' edge light work either way. */
 (function () {
   'use strict';
 
@@ -9,8 +9,13 @@
   var root = document.documentElement;
   var motion = root.classList.contains('motion');
 
-  function all(selector) {
-    return Array.prototype.slice.call(document.querySelectorAll(selector));
+  if (motion && !('IntersectionObserver' in window)) {
+    root.classList.remove('motion');
+    motion = false;
+  }
+
+  function all(selector, scope) {
+    return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
   }
 
   function clamp(value) {
@@ -22,10 +27,61 @@
     else query.addListener(handler);
   }
 
+  /* ---------- The steps: the stage moves to the step you've scrolled to ---------- */
+
+  var story = motion ? document.querySelector('[data-story]') : null;
+  var stage = story && story.querySelector('.stage');
+  var handTrack = story && story.querySelector('.hand-track');
+  var steps = story ? all('.step', story) : [];
+  var stepLinks = stage ? all('.step-pill a', stage) : [];
+  var LINK_FOR_STEP = [-1, 0, 0, 1, 2]; // the pill part each step lights up
+  var starts = [];
+  var current = 0;
+
+  function measureStory() {
+    var y = window.pageYOffset;
+    starts = steps.map(function (step) {
+      return step.getBoundingClientRect().top + y;
+    });
+  }
+
+  function setStep(n) {
+    if (n === current) return;
+    current = n;
+    [stage, handTrack].forEach(function (element) {
+      element.className = element.className.replace(/\bis-s\d\b/, 'is-s' + n);
+    });
+    story.classList.toggle('is-on', n > 0);
+    story.classList.toggle('is-dark', n >= 1 && n <= 3);
+    stepLinks.forEach(function (link, i) {
+      if (i === LINK_FOR_STEP[n]) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function updateStory() {
+    var y = window.pageYOffset;
+    var n = 0;
+    for (var i = 0; i < starts.length; i++) {
+      if (y >= starts[i] - 1) n = i + 1;
+    }
+    setStep(n);
+  }
+
+  if (stage) {
+    // The pill's parts take you to the start of their step
+    stage.querySelector('.step-pill').addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a');
+      var target = link && document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      event.preventDefault();
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset + 1, behavior: 'smooth' });
+    });
+  }
+
   /* ---------- Film: plays muted on a loop while in view; the button pauses it ---------- */
 
   var film = document.querySelector('[data-film]');
-  var filmTop = 0;
 
   function setupFilm() {
     var video = film.querySelector('video');
@@ -42,7 +98,7 @@
       source = next;
       film.classList.remove('playing');
       // Start on the frame the still shows, so the switch is seamless
-      video.src = next + '#t=6.8';
+      video.src = next + '#t=15';
     }
 
     function render() {
@@ -70,7 +126,7 @@
     }
 
     video.addEventListener('loadedmetadata', function () {
-      if (video.currentTime < 6) video.currentTime = 6.8;
+      if (video.currentTime < 14) video.currentTime = 15;
     });
 
     video.addEventListener('playing', function () {
@@ -110,84 +166,79 @@
 
   if (film && 'IntersectionObserver' in window) setupFilm();
 
-  /* ---------- Top bar: dark over the dark sections ---------- */
+  /* ---------- Top bar: dark over the dark parts ---------- */
 
   var nav = document.querySelector('.nav');
-  var navSections = all('[data-nav]');
   var themeColor = document.querySelector('meta[name="theme-color"]');
   var navTheme = nav ? nav.getAttribute('data-theme') : 'light';
+  // With motion the steps' colours come from the stage, not from their blocks
+  var navSections = all('[data-nav]').filter(function (element) {
+    return !(story && story.contains(element));
+  });
 
-  function updateNav() {
-    if (!nav) return;
-    var probe = nav.offsetHeight / 2;
-    var theme = 'light';
-    for (var i = 0; i < navSections.length; i++) {
-      var box = navSections[i].getBoundingClientRect();
-      if (box.top <= probe && box.bottom > probe) {
-        theme = navSections[i].getAttribute('data-nav');
-        break;
-      }
-    }
+  function setNav(theme) {
     if (theme === navTheme) return;
     navTheme = theme;
     nav.setAttribute('data-theme', theme);
     if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
   }
 
-  /* ---------- Scroll scenes ---------- */
+  function updateNav() {
+    if (!nav) return;
+    var bar = nav.getBoundingClientRect();
+    var probe = bar.top + bar.height / 2;
+    var box;
+    if (story) {
+      box = story.getBoundingClientRect();
+      if (box.top <= probe && box.bottom > probe) {
+        setNav(current >= 1 && current <= 3 ? 'dark' : 'light');
+        return;
+      }
+    }
+    for (var i = 0; i < navSections.length; i++) {
+      box = navSections[i].getBoundingClientRect();
+      if (box.top <= probe && box.bottom > probe) {
+        setNav(navSections[i].getAttribute('data-nav'));
+        return;
+      }
+    }
+    setNav('light');
+  }
+
+  /* ---------- Every scroll frame ---------- */
 
   var scenes = motion ? all('[data-scene]') : [];
-  // Act 1: where in its hold each moment happens (0 = start, 1 = end)
-  var ACT1_STEPS = [0.08, 0.28, 0.46, 0.58, 0.7];
-
-  function measure() {
-    if (film) filmTop = film.getBoundingClientRect().top + window.pageYOffset;
-  }
-
-  function act1(section, box, viewport, enter) {
-    // The phone rises as the section comes in
-    var rise = clamp((enter - 0.25) / 0.75);
-    section.style.setProperty('--rise', (1 - Math.pow(1 - rise, 3)).toFixed(4));
-
-    // Then, while it holds: reminder, lock screen, TikTok, Instagram, YouTube
-    var span = box.height - viewport;
-    var progress = span > 0 ? clamp(-box.top / span) : 1;
-    for (var i = 0; i < ACT1_STEPS.length; i++) {
-      section.classList.toggle('s' + (i + 1), progress >= ACT1_STEPS[i]);
-    }
-  }
-
   var queued = false;
 
   function frame() {
     queued = false;
+    if (story) updateStory();
     updateNav();
     if (!motion) return;
 
     var viewport = window.innerHeight;
 
     if (film) {
-      var range = Math.max(1, filmTop - viewport * 0.1);
-      var grow = clamp(window.pageYOffset / range);
+      var top = film.getBoundingClientRect().top;
+      var grow = clamp((viewport - top) / (viewport * 0.75));
       film.style.setProperty('--grow', (1 - (1 - grow) * (1 - grow)).toFixed(4));
     }
 
-    for (var i = 0; i < scenes.length; i++) {
-      var section = scenes[i];
-      var box = section.getBoundingClientRect();
-      if (box.bottom < -viewport || box.top > viewport * 2) continue;
-      var enter = clamp((viewport - box.top) / viewport);
-      var through = clamp((viewport - box.top) / (viewport + box.height));
-      section.style.setProperty('--e', enter.toFixed(4));
-      section.style.setProperty('--t', through.toFixed(4));
-      if (section.getAttribute('data-scene') === 'act1') act1(section, box, viewport, enter);
-    }
+    scenes.forEach(function (scene) {
+      var box = scene.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > viewport) return;
+      scene.style.setProperty('--t', clamp((viewport - box.top) / (viewport + box.height)).toFixed(4));
+    });
   }
 
   function queue() {
     if (queued) return;
     queued = true;
     window.requestAnimationFrame(frame);
+  }
+
+  function measure() {
+    if (story) measureStory();
   }
 
   /* ---------- Things that happen once, as they come into view ---------- */
@@ -229,17 +280,7 @@
     });
   }
 
-  function revealed(element) {
-    if (element.classList.contains('card')) {
-      window.setTimeout(function () { element.classList.add('done'); }, 1300);
-    }
-    if (element.classList.contains('box-streak')) {
-      var count = element.querySelector('[data-count]');
-      if (count) countUp(count);
-    }
-  }
-
-  if (motion && 'IntersectionObserver' in window) {
+  if (motion) {
     all('[data-count]').forEach(function (element) { element.textContent = '0'; });
     all('[data-month]').forEach(buildMonth);
 
@@ -248,14 +289,24 @@
         if (!entry.isIntersecting) return;
         observer.unobserve(entry.target);
         entry.target.classList.add('in');
-        revealed(entry.target);
+        var count = entry.target.querySelector('[data-count]');
+        if (count) countUp(count);
       });
     }, { rootMargin: '0px 0px -12% 0px' });
 
     all('[data-reveal]').forEach(function (element) { observer.observe(element); });
-  } else if (motion) {
-    root.classList.remove('motion');
-    motion = false;
+  }
+
+  /* ---------- Cards: with a mouse, their edge lights up near the pointer ---------- */
+
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    all('.box').forEach(function (box) {
+      box.addEventListener('pointermove', function (event) {
+        var r = box.getBoundingClientRect();
+        box.style.setProperty('--mx', (event.clientX - r.left).toFixed(1) + 'px');
+        box.style.setProperty('--my', (event.clientY - r.top).toFixed(1) + 'px');
+      });
+    });
   }
 
   window.addEventListener('scroll', queue, { passive: true });

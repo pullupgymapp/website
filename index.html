@@ -37,28 +37,244 @@
 </head>
 <body class="home">
   <header class="nav" data-theme="light">
-    <div class="nav-inner container">
-      <a class="nav-logo" href="./" aria-label="Pull Up home"></a>
-      <div class="nav-actions">
-        <a class="nav-link" href="support/">Support</a>
-        <span class="nav-pill">Coming soon</span>
-      </div>
+    <a class="nav-logo" href="./" aria-label="Pull Up home">
+      <img class="logo-ink" src="images/logo.svg" alt="" width="118" height="32">
+      <img class="logo-white" src="images/logo-white.svg" alt="" width="118" height="32">
+    </a>
+    <div class="nav-actions">
+      <a class="nav-link" href="support/">Support</a>
+      <span class="nav-pill">Coming soon</span>
     </div>
   </header>
 
   <main>
-    <section class="hero" data-nav="light">
-      <div class="hero-intro">
-        <img class="hero-icon rise" style="--i: 0" src="images/app-icon.webp" alt="" width="288" height="288">
-        <h1 class="hero-title rise" style="--i: 1">Get your ass<br class="m"> in<br class="d"> the gym.</h1>
-        <p class="hero-sub rise" style="--i: 2">Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.</p>
-        <p class="pill rise" style="--i: 3">Coming soon to the App Store.</p>
+    <!-- The hero and the four steps. With motion they are one picture (the
+         stage) that holds while you scroll, and the hero's phone rises into
+         it; the hero and step blocks below then only set the scroll length.
+         Without motion each step is its own still picture, as in Figma. -->
+    <section class="story" data-story>
+      <div class="stage-wrap">
+        <div class="stage is-s0">
+          <div class="comp" aria-hidden="true">
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt=""></div></div><span class="tile-badge"><img src="images/lock.svg" alt=""></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt=""></div></div><span class="tile-badge"><img src="images/lock.svg" alt=""></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt=""></div></div><span class="tile-badge"><img src="images/lock.svg" alt=""></span></div>
+            <p class="comp-title t1">Stop doomscrolling…</p>
+            <p class="comp-title t2">Autoblock<br class="m"> distracting apps<br class="m"> <span>before your workout.</span></p>
+            <p class="comp-title t3">And show up.</p>
+            <p class="comp-title t4">After your workout, apps unlock.</p>
+          </div>
+          <nav class="step-pill" aria-label="Steps">
+            <span class="step-thumb" aria-hidden="true"></span>
+            <a class="seg seg-1" href="#step-1">Before the gym</a>
+            <a class="seg seg-2" href="#step-3">At the gym</a>
+            <a class="seg seg-3" href="#step-4">After the gym</a>
+          </nav>
+        </div>
       </div>
+
+      <div class="hand-wrap" aria-hidden="true">
+        <div class="hand-track is-s0">
+          <div class="hand stage-hand">
+            <div class="hand-in rise" style="--i: 4">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" decoding="async">
+              <img class="hand-screen hs-lock" src="images/hand/lock.webp" srcset="images/hand/lock.webp 1x, images/hand/lock@2x.webp 2x" alt="" width="299" height="632" decoding="async">
+              <img class="hand-screen hs-checkin" src="images/hand/checkin.webp" srcset="images/hand/checkin.webp 1x, images/hand/checkin@2x.webp 2x" alt="" width="299" height="632" decoding="async">
+              <img class="hand-screen hs-unlocked" src="images/hand/unlocked.webp" srcset="images/hand/unlocked.webp 1x, images/hand/unlocked@2x.webp 2x" alt="" width="299" height="632" decoding="async">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero" data-nav="light">
+        <div class="hero-intro">
+          <img class="hero-icon rise" style="--i: 0" src="images/app-icon.webp" alt="" width="288" height="288">
+          <h1 class="hero-title rise" style="--i: 1">Get your ass<br class="m"> in<br class="d"> the gym.</h1>
+          <p class="hero-sub rise" style="--i: 2">Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.</p>
+          <p class="pill rise" style="--i: 3">Coming soon to the App Store.</p>
+        </div>
+        <div class="hand hero-hand" aria-hidden="true">
+          <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" decoding="async">
+        </div>
+      </div>
+
+      <div class="step is-s1" id="step-1" data-nav="dark">
+        <div class="comp">
+          <h2 class="comp-title">Stop doomscrolling…</h2>
+          <div class="comp-art" role="img" aria-label="A phone open on Pull Up’s home screen. TikTok, Instagram and YouTube are still open.">
+            <div class="hand">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+            </div>
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+          </div>
+          <div class="step-pill" aria-hidden="true"><span class="seg seg-1 on">Before the gym</span><span class="seg seg-2">At the gym</span><span class="seg seg-3">After the gym</span></div>
+        </div>
+      </div>
+
+      <div class="step is-s2" id="step-2" data-nav="dark">
+        <div class="comp">
+          <h2 class="comp-title">Autoblock<br class="m"> distracting apps<br class="m"> <span>before your workout.</span></h2>
+          <div class="comp-art" role="img" aria-label="Two reminders from Pull Up: Gym in 1 hour, and Gym in 30 minutes, your apps are locked until you check in. The phone shows the lock, and TikTok, Instagram and YouTube are locked.">
+            <div class="hand">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+              <img class="hand-screen hs-lock" src="images/hand/lock.webp" srcset="images/hand/lock.webp 1x, images/hand/lock@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
+            </div>
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+          </div>
+          <div class="step-pill" aria-hidden="true"><span class="seg seg-1 on">Before the gym</span><span class="seg seg-2">At the gym</span><span class="seg seg-3">After the gym</span></div>
+        </div>
+      </div>
+
+      <div class="step is-s3" id="step-3" data-nav="dark">
+        <div class="comp">
+          <h2 class="comp-title">And show up.</h2>
+          <div class="comp-art" role="img" aria-label="Checked in at Lift District: your apps unlock in 45 min. The phone shows the check-in.">
+            <div class="hand">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+              <img class="hand-screen hs-checkin" src="images/hand/checkin.webp" srcset="images/hand/checkin.webp 1x, images/hand/checkin@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
+            </div>
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+          </div>
+          <div class="step-pill" aria-hidden="true"><span class="seg seg-1">Before the gym</span><span class="seg seg-2 on">At the gym</span><span class="seg seg-3">After the gym</span></div>
+        </div>
+      </div>
+
+      <div class="step is-s4" id="step-4" data-nav="light">
+        <div class="comp">
+          <h2 class="comp-title">After your workout, apps unlock.</h2>
+          <div class="comp-art" role="img" aria-label="The phone shows your apps unlocked. TikTok, Instagram and YouTube are open again.">
+            <div class="hand">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+              <img class="hand-screen hs-unlocked" src="images/hand/unlocked.webp" srcset="images/hand/unlocked.webp 1x, images/hand/unlocked@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
+            </div>
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+          </div>
+          <div class="step-pill" aria-hidden="true"><span class="seg seg-1">Before the gym</span><span class="seg seg-2">At the gym</span><span class="seg seg-3 on">After the gym</span></div>
+        </div>
+      </div>
+
+      <div class="story-tail"></div>
+    </section>
+
+    <section class="film-section" data-nav="light">
       <div class="film" data-film>
         <div class="film-frame">
           <picture>
             <source media="(max-width: 734px) and (orientation: portrait)" srcset="images/film-tall.webp" width="1080" height="1920">
-            <img class="film-still" src="images/film-wide.webp" alt="" width="1920" height="1080" fetchpriority="high">
+            <img class="film-still" src="images/film-wide.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async">
           </picture>
           <video class="film-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
           <button class="film-control" type="button" aria-label="Pause the film" hidden></button>
@@ -66,51 +282,29 @@
       </div>
     </section>
 
-    <section class="night" data-nav="dark" data-scene>
-      <div class="photo">
-        <img srcset="images/photos/night-1000.webp 1000w, images/photos/night-1600.webp 1600w, images/photos/night-2400.webp 2400w" sizes="(max-width: 734px) 1140px, 100vw" src="images/photos/night-1600.webp" alt="" width="2400" height="1600" loading="lazy" decoding="async">
-      </div>
-      <div class="fade fade-top"></div>
-      <div class="fade fade-bottom"></div>
-      <h2 class="night-line reveal" data-reveal>Stop<br class="m"> doomscrolling…</h2>
-    </section>
-
-    <section class="act1" data-nav="dark" data-scene="act1">
-      <div class="act1-stage">
-        <div class="act1-comp">
-          <h2 class="act1-title reveal" data-reveal>Autoblock<br class="m"> distracting apps<br><span>before your workout.</span></h2>
-          <div class="act1-art" role="img" aria-label="A reminder: Gym in 30 minutes. Your apps are locked until you check in. TikTok, Instagram and YouTube are locked.">
-            <div class="phone">
-              <div class="screen">
-                <img class="scr-home" src="images/screens/home.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-                <img class="scr-lock" src="images/screens/lock.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-              </div>
+    <section class="addup" data-nav="dark">
+      <div class="container">
+        <h2 class="addup-title reveal" data-reveal>Watch it add up.</h2>
+        <div class="bento">
+          <div class="bento-row bento-row-1">
+            <div class="box box-streak" data-reveal>
+              <p class="streak-count" aria-hidden="true" data-count="134">134</p>
+              <p class="streak-label"><span class="sr-only">134 </span>Day streak</p>
+              <img class="chain" src="images/chain.svg" alt="" width="189" height="440" loading="lazy">
             </div>
-            <div class="act1-tiles">
-              <div class="tile">
-                <div class="tile-icon"><img src="images/apps/tiktok.svg" alt=""></div>
-                <span class="tile-lock"></span>
-                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
-              </div>
-              <div class="tile">
-                <div class="tile-icon"><img src="images/apps/instagram.svg" alt=""></div>
-                <span class="tile-lock"></span>
-                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
-              </div>
-              <div class="tile tile-youtube">
-                <div class="tile-icon"><img src="images/apps/youtube.svg" alt=""></div>
-                <span class="tile-lock"></span>
-                <span class="tile-badge"><img src="images/lock.svg" alt=""></span>
-              </div>
+            <div class="box box-promise" data-reveal style="--d: 0.1s">
+              <img src="images/promise-kept.webp" alt="Promise kept screen in Pull Up" width="1320" height="1470" loading="lazy" decoding="async">
             </div>
-            <div class="notif">
-              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
-              <div class="notif-text">
-                <div class="notif-top">
-                  <span class="notif-title">Gym in 30 minutes</span>
-                  <span class="notif-time">now</span>
-                </div>
-                <span class="notif-body">Your apps are locked until you check in.</span>
+          </div>
+          <div class="bento-row bento-row-2">
+            <div class="box box-widgets" data-reveal>
+              <img class="w-medium" src="images/widgets/challenge-medium.webp" alt="Pull Up widgets" width="1092" height="510" loading="lazy" decoding="async">
+              <img src="images/widgets/today-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
+              <img src="images/widgets/streak-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
+            </div>
+            <div class="box box-month" data-reveal style="--d: 0.1s">
+              <div class="month" data-month>
+                <img class="month-base" src="images/widgets/challenge-large.webp" alt="Month widget" width="1092" height="1146" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
@@ -118,97 +312,15 @@
       </div>
     </section>
 
-    <section class="showup" data-nav="dark" data-scene>
-      <div class="photo">
-        <img srcset="images/photos/gym-1000.webp 1000w, images/photos/gym-1600.webp 1600w, images/photos/gym-2400.webp 2400w" sizes="(max-width: 734px) 1080px, 100vw" src="images/photos/gym-1600.webp" alt="" width="2400" height="1600" loading="lazy" decoding="async">
-      </div>
-      <div class="fade fade-top"></div>
-      <div class="fade shade"></div>
-      <h2 class="showup-title" data-reveal>And<br class="m"> show up.</h2>
-      <div class="checkin" data-reveal aria-hidden="true">
-        <span class="ring ring-1"></span>
-        <span class="ring ring-2"></span>
-        <span class="ring ring-3"></span>
-        <span class="pin"><img src="images/pin.svg" alt=""></span>
-      </div>
-    </section>
-
-    <section class="cards" data-nav="light">
-      <div class="cards-row container">
-        <article class="card card-checkin" data-reveal>
-          <h2 class="card-line">Confirm arrival at gym.</h2>
-          <div class="phone" aria-hidden="true">
-            <div class="screen">
-              <img class="scr-search" src="images/screens/checkin-search.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-              <img class="scr-found" src="images/screens/checkin-found.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-            </div>
-          </div>
-        </article>
-        <article class="card card-unlock" data-reveal style="--d: 0.12s">
-          <h2 class="card-line">After your workout,<br> apps unlock.</h2>
-          <div class="phone" aria-hidden="true">
-            <div class="screen">
-              <img class="scr-promise" src="images/screens/promise.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-              <img class="scr-unlocked" src="images/screens/unlocked.webp" alt="" width="880" height="1912" loading="lazy" decoding="async">
-            </div>
-            <div class="card-tiles">
-              <div class="tile"><div class="tile-icon"><img src="images/apps/tiktok.svg" alt=""></div></div>
-              <div class="tile"><div class="tile-icon"><img src="images/apps/instagram.svg" alt=""></div></div>
-              <div class="tile tile-youtube"><div class="tile-icon"><img src="images/apps/youtube.svg" alt=""></div></div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="addup" data-nav="light">
-      <h2 class="addup-title reveal" data-reveal>Watch it add up.</h2>
-      <div class="bento container">
-        <div class="bento-row bento-row-1">
-          <div class="box box-streak" data-reveal>
-            <p class="streak-count" aria-hidden="true" data-count="134">134</p>
-            <p class="streak-label"><span class="sr-only">134 </span>Day streak</p>
-            <div class="chain" aria-hidden="true">
-              <img class="chain-rest" src="images/chain-rest.svg" alt="">
-              <img class="chain-top" src="images/chain-top.svg" alt="">
-              <img class="chain-gap" src="images/chain-gap.svg" alt="">
-            </div>
-          </div>
-          <div class="box box-promise" data-reveal style="--d: 0.1s">
-            <img src="images/promise-kept.webp" alt="Promise kept screen in Pull Up" width="1320" height="1470" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <div class="bento-row bento-row-2">
-          <div class="box box-widgets" data-reveal>
-            <img class="w-medium" src="images/widgets/challenge-medium.webp" alt="Pull Up widgets" width="1092" height="510" loading="lazy" decoding="async">
-            <img src="images/widgets/today-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
-            <img src="images/widgets/streak-small.webp" alt="" width="510" height="510" loading="lazy" decoding="async">
-          </div>
-          <div class="box box-month" data-reveal style="--d: 0.1s">
-            <div class="month" data-month>
-              <img class="month-base" src="images/widgets/challenge-large.webp" alt="Month widget" width="1092" height="1146" loading="lazy" decoding="async">
-            </div>
-          </div>
+    <section class="closing" data-nav="light" data-scene>
+      <div class="closing-tilt reveal" data-reveal>
+        <div class="closing-icon">
+          <img src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+          <span class="shine"></span>
         </div>
       </div>
-    </section>
-
-    <section class="closing" data-nav="dark" data-scene>
-      <div class="photo">
-        <img srcset="images/photos/chalk-1000.webp 1000w, images/photos/chalk-1600.webp 1600w" sizes="(max-width: 734px) 960px, 100vw" src="images/photos/chalk-1600.webp" alt="" width="1600" height="1067" loading="lazy" decoding="async">
-      </div>
-      <div class="fade fade-top"></div>
-      <div class="fade fade-bottom"></div>
-      <div class="signoff">
-        <div class="signoff-tilt">
-          <div class="signoff-icon">
-            <img src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
-            <span class="shine"></span>
-          </div>
-        </div>
-        <h2 class="signoff-line reveal" data-reveal>Show up.<br class="m"> Every time.</h2>
-        <p class="pill pill-dark reveal" data-reveal style="--d: 0.12s">Coming soon to the App Store.</p>
-      </div>
+      <h2 class="closing-line reveal" data-reveal style="--d: 0.08s">Show up.<br class="m"> Every time.</h2>
+      <p class="pill reveal" data-reveal style="--d: 0.16s">Coming soon to the App Store.</p>
     </section>
   </main>
 

@@ -1,41 +1,62 @@
 /* Pull Up website: the home page.
-   Computers follow the 1440-wide Figma frame and phones (up to 734 px wide)
-   the 402-wide one: var(--u) is one Figma pixel (see styles.css).
+   Computers follow the 1440-wide Figma frames and phones (up to 734 px wide)
+   the 402-wide ones: var(--u) is one Figma pixel (see styles.css).
+
    Motion only runs when the page head adds html.motion (not with Reduce
-   Motion on); without it every section shows its final state. */
+   Motion on). Then the hero and the four steps are one picture, the stage,
+   that holds while you scroll: home.js moves it from step to step (.is-s0 to
+   .is-s4) and the phone rises into it from the hero by itself (it is sticky).
+   Without motion each step is its own still picture, as in Figma, drawn by
+   the same .is-s1 to .is-s4 rules. */
 
 .home main {
   overflow-x: clip;
 }
 
-/* ---------- Shared pieces: phone, app tile, notification, pin ---------- */
+/* ---------- Shared pieces: hand, app tile, notification, step pill ---------- */
 
-.phone {
+/* The hand holding the phone (652 x 884 at full size). Each screen picture is
+   only the phone's screen, cut just inside its black edge, laid over it. */
+.hand {
   --k: var(--u);
   position: absolute;
-  width: calc(362 * var(--k));
-  height: calc(763 * var(--k));
-  padding: calc(10 * var(--k));
-  border-radius: calc(58 * var(--k));
-  background: var(--ink);
-  box-shadow: 0 calc(24 * var(--k)) calc(56 * var(--k)) rgba(0, 0, 0, 0.14);
+  width: calc(652 * var(--k));
+  height: calc(884 * var(--k));
 }
 
-.screen {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: calc(48 * var(--k));
-  background: #000;
-}
-
-.screen img {
+.hand-in {
   position: absolute;
+  inset: 0;
+}
+
+.hand-base,
+.hand-screen {
+  position: absolute;
+  max-width: none;
+}
+
+.hand-base {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.hand-screen {
+  left: 33.589%;
+  top: 1.2443%;
+  width: 45.8589%;
+  height: 71.4932%;
+  opacity: 0;
+}
+
+/* Lock, then check-in, then unlocked: each lands on top of the one before */
+.is-s2 .hs-lock,
+.is-s3 .hs-lock,
+.is-s4 .hs-lock,
+.is-s3 .hs-checkin,
+.is-s4 .hs-checkin,
+.is-s4 .hs-unlocked {
+  opacity: 1;
 }
 
 .tile {
@@ -43,31 +64,33 @@
   position: absolute;
   width: calc(112 * var(--k));
   height: calc(112 * var(--k));
-}
-
-.tile-icon,
-.tile-lock {
-  position: absolute;
-  inset: 0;
-  border-radius: 22.37%;
+  opacity: 0;
 }
 
 .tile-icon {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  background: #000;
+  border-radius: 22.37%;
   box-shadow: 0 calc(6 * var(--k)) calc(18 * var(--k)) rgba(0, 0, 0, 0.3);
 }
 
-.tile-icon img {
+.tile-face {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.tile-face img {
   width: 100%;
   height: 100%;
 }
 
-.tile-youtube .tile-icon {
+.tile-youtube .tile-face {
   background: #fff;
 }
 
-.tile-youtube .tile-icon img {
+.tile-youtube .tile-face img {
   position: absolute;
   left: 18%;
   top: 27.455%;
@@ -75,16 +98,35 @@
   height: 45.09%;
 }
 
-/* Locked: the icon greyed and dimmed (Figma: grey 55% + black 38%), a faint edge, a lock badge */
-.tile-lock {
-  background: rgba(61, 61, 61, 0.721);
-  box-shadow: inset 0 0 0 calc(1.5 * var(--k)) rgba(255, 255, 255, 0.16);
+/* A faint edge: on TikTok's black tile on the black step, and on locked tiles */
+.tile-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(var(--edge, 0) * var(--k)) rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.is-s1 .tile-tiktok {
+  --edge: 1;
+}
+
+/* Locked: greyed and dimmed (Figma: grey 55% as saturation, then black 38%), with a lock badge */
+.is-s2 .tile,
+.is-s3 .tile {
+  --edge: 1.5;
+}
+
+.is-s2 .tile-face,
+.is-s3 .tile-face {
+  filter: saturate(0.45) brightness(0.62);
 }
 
 .tile-badge {
   position: absolute;
-  left: calc(82.78 * var(--k));
-  top: calc(-16.78 * var(--k));
+  left: calc(82.778 * var(--k));
+  top: calc(-16.778 * var(--k));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,13 +135,31 @@
   border-radius: 50%;
   background: var(--ink);
   box-shadow:
-    inset 0 0 0 calc(3.14 * var(--k)) rgba(255, 255, 255, 0.9),
+    inset 0 0 0 calc(3.136 * var(--k)) rgba(255, 255, 255, 0.9),
     0 calc(3.68 * var(--k)) calc(11.5 * var(--k)) rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.4);
 }
 
 .tile-badge img {
   width: calc(25 * var(--k));
   height: calc(25 * var(--k));
+}
+
+.is-s2 .tile-badge,
+.is-s3 .tile-badge {
+  opacity: 1;
+  transform: none;
+}
+
+.is-s1 .tile,
+.is-s2 .tile,
+.is-s4 .tile {
+  opacity: 1;
+}
+
+.is-s3 .tile {
+  opacity: 0.2;
 }
 
 .notif {
@@ -120,6 +180,7 @@
   color: #000;
   text-align: left;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  opacity: 0;
 }
 
 .notif-icon {
@@ -162,53 +223,108 @@
   letter-spacing: calc(-0.2 * var(--k));
 }
 
-.pin {
-  --k: var(--u);
+/* How strongly each reminder shows on each step */
+.is-s1 .notif {
+  opacity: 0.2;
+}
+
+.is-s2 .n1,
+.is-s2 .n2,
+.is-s3 .n3 {
+  opacity: 1;
+}
+
+.is-s2 .n3,
+.is-s3 .n1,
+.is-s3 .n2 {
+  opacity: 0.2;
+}
+
+.is-s4 .notif {
+  opacity: 0.45;
+}
+
+/* Before the gym | At the gym | After the gym */
+.step-pill {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: calc(72 * var(--k));
-  height: calc(72 * var(--k));
-  border-radius: 50%;
-  background: var(--green);
+  left: 50%;
+  bottom: 36px;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 100px;
+  background: rgba(22, 22, 22, 0.82);
   box-shadow:
-    0 0 calc(48 * var(--k)) rgba(19, 174, 11, 0.55),
-    0 calc(10 * var(--k)) calc(24 * var(--k)) rgba(0, 0, 0, 0.35);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.pin img {
+.seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 100px;
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.seg-1 { width: 144px; }
+.seg-2 { width: 113px; }
+.seg-3 { width: 133px; }
+
+.seg.on {
+  background: #fff;
+}
+
+.seg.on,
+.is-s0 .seg-1,
+.is-s1 .seg-1,
+.is-s2 .seg-1,
+.is-s3 .seg-2,
+.is-s4 .seg-3 {
+  color: var(--ink);
+}
+
+.seg:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The stage's pill: a white thumb under the part you're on */
+.step-thumb {
   position: absolute;
-  left: calc(23.85 * var(--k));
-  top: calc(21 * var(--k));
-  width: calc(24.31 * var(--k));
-  height: calc(30 * var(--k));
+  left: 6px;
+  top: 6px;
+  width: 144px;
+  height: 40px;
+  border-radius: 100px;
+  background: #fff;
 }
 
-.photo {
-  position: absolute;
-  inset: 0;
+.is-s3 .step-thumb {
+  width: 113px;
+  transform: translateX(146px);
 }
 
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
+.is-s4 .step-thumb {
+  width: 133px;
+  transform: translateX(261px);
 }
 
 /* ---------- Hero ---------- */
 
 .hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: max(24px, calc(152 * var(--u) - 64px));
+  position: relative;
+  height: calc(900 * var(--u));
+  overflow: hidden;
   background: #fff;
   text-align: center;
 }
@@ -217,6 +333,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-top: calc(136 * var(--u));
 }
 
 .hero-icon {
@@ -232,6 +349,9 @@
   line-height: calc(100 * var(--u));
   letter-spacing: -0.04em;
   white-space: nowrap;
+  /* Browsers add the letter spacing after the last letter too and Figma
+     doesn't; this puts the centred lines back where Figma has them */
+  padding-right: 0.04em;
 }
 
 .hero-sub {
@@ -246,10 +366,119 @@
   margin-top: calc(32 * var(--u));
 }
 
+.hero-hand {
+  left: calc(50% - 369 * var(--u));
+  top: calc(676 * var(--u));
+}
+
+/* ---------- The four steps (Figma pixels of the 1440 x 900 frames, times --s) ---------- */
+
+.step {
+  --s: var(--u);
+  position: relative;
+  height: calc(900 * var(--u));
+  overflow: hidden;
+  background: #000;
+}
+
+.step.is-s4 {
+  background: #fff;
+}
+
+.comp {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(1440 * var(--s));
+  height: calc(900 * var(--s));
+  margin-left: calc(-720 * var(--s));
+}
+
+.comp-art {
+  position: absolute;
+  inset: 0;
+}
+
+.comp .hand {
+  --k: var(--s);
+  left: calc(351 * var(--s));
+  top: calc(125 * var(--s));
+}
+
+.comp .notif {
+  --k: var(--s);
+}
+
+.comp .n1 {
+  left: calc(920 * var(--s));
+  top: calc(168 * var(--s));
+}
+
+.comp .n2 {
+  left: calc(920 * var(--s));
+  top: calc(280 * var(--s));
+}
+
+.comp .n3 {
+  left: calc(100 * var(--s));
+  top: calc(560 * var(--s));
+}
+
+.comp .tile {
+  --k: var(--s);
+  top: calc(420 * var(--s));
+}
+
+.comp .tile-tiktok {
+  left: calc(948 * var(--s));
+}
+
+.comp .tile-instagram {
+  left: calc(1080 * var(--s));
+  top: calc(400 * var(--s));
+}
+
+.comp .tile-youtube {
+  left: calc(1212 * var(--s));
+}
+
+.comp-title {
+  position: absolute;
+  z-index: 1;
+  left: calc(120 * var(--s));
+  top: calc(170 * var(--s));
+  width: calc(410 * var(--s));
+  color: #fff;
+  font-weight: 600;
+  font-size: calc(52 * var(--s));
+  line-height: calc(56 * var(--s));
+  letter-spacing: -0.03em;
+}
+
+.comp-title span {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.t4,
+.is-s4 .comp-title {
+  color: var(--ink);
+}
+
+.comp .step-pill {
+  bottom: calc(36 * var(--s));
+}
+
+/* ---------- The film ---------- */
+
+.film-section {
+  padding: calc(100 * var(--u)) 0 calc(105 * var(--u));
+  background: #fff;
+}
+
 .film {
   position: relative;
   width: calc(1200 * var(--u));
-  margin-top: calc(56 * var(--u));
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
 }
 
@@ -257,8 +486,20 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #fff;
-  transform-origin: 50% 100%;
+  isolation: isolate;
+  border-radius: calc(32 * var(--u));
+  background: var(--surface);
+}
+
+/* A hairline edge over the picture */
+.film-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.08);
+  pointer-events: none;
 }
 
 .film-still,
@@ -281,8 +522,9 @@
 
 .film-control {
   position: absolute;
-  right: calc(24 * var(--u));
-  bottom: calc(24 * var(--u));
+  z-index: 2;
+  right: calc(28 * var(--u));
+  bottom: calc(28 * var(--u));
   width: 44px;
   height: 44px;
   padding: 0;
@@ -330,219 +572,15 @@
   outline-offset: 3px;
 }
 
-/* ---------- Night: You're doomscrolling ---------- */
-
-.night {
-  position: relative;
-  height: calc(960 * var(--u));
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-
-.night .fade-top {
-  top: -1px;
-  height: calc(220 * var(--u) + 1px);
-  background: linear-gradient(#000, rgba(0, 0, 0, 0));
-}
-
-.night .fade-bottom {
-  top: calc(440 * var(--u));
-  height: calc(520 * var(--u) + 1px);
-  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.62) 55%, #000);
-}
-
-.night-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(726 * var(--u));
-  text-align: center;
-  font-weight: 600;
-  font-size: calc(80 * var(--u));
-  line-height: calc(84 * var(--u));
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-/* ---------- Act 1: apps lock ---------- */
-
-.act1 {
-  position: relative;
-  background: #000;
-  color: #fff;
-}
-
-.act1-stage {
-  --s: var(--u);
-  position: relative;
-  height: calc(1100 * var(--s));
-  overflow: hidden;
-}
-
-.act1-comp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(1100 * var(--s));
-}
-
-.act1-title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(150 * var(--s));
-  text-align: center;
-  font-weight: 600;
-  font-size: calc(64 * var(--s));
-  line-height: calc(70 * var(--s));
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-.act1-title span {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.act1-art {
-  position: absolute;
-  inset: 0;
-}
-
-.act1 .phone {
-  --k: calc(1.25 * var(--s));
-  left: 50%;
-  top: calc(380 * var(--s));
-  margin-left: calc(-226.25 * var(--s));
-  box-shadow:
-    inset 0 0 0 calc(2 * var(--s)) rgba(255, 255, 255, 0.16),
-    0 calc(24 * var(--k)) calc(56 * var(--k)) rgba(0, 0, 0, 0.14);
-}
-
-.act1 .tile {
-  --k: calc(104 / 112 * var(--s));
-}
-
-.act1 .tile:nth-child(1) { left: calc(50% - 600 * var(--s)); top: calc(614 * var(--s)); }
-.act1 .tile:nth-child(2) { left: calc(50% - 478 * var(--s)); top: calc(590 * var(--s)); }
-.act1 .tile:nth-child(3) { left: calc(50% - 356 * var(--s)); top: calc(614 * var(--s)); }
-
-.act1 .notif {
-  --k: var(--s);
-  left: calc(50% + 180 * var(--s));
-  top: calc(436 * var(--s));
-}
-
-/* ---------- Act 2: Show up ---------- */
-
-.showup {
-  position: relative;
-  height: calc(960 * var(--u));
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-
-.showup .fade-top {
-  top: -1px;
-  height: calc(300 * var(--u) + 1px);
-  background: linear-gradient(#000, rgba(0, 0, 0, 0));
-}
-
-.showup .shade {
-  top: calc(720 * var(--u));
-  height: calc(240 * var(--u) + 1px);
-  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.45));
-}
-
-.showup-title {
-  position: absolute;
-  left: calc(50% - 600 * var(--u));
-  top: calc(140 * var(--u));
-  font-weight: 600;
-  font-size: calc(160 * var(--u));
-  line-height: calc(150 * var(--u));
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  transform-origin: 0 50%;
-}
-
-.checkin {
-  --box: calc(340 * var(--u));
-  position: absolute;
-  left: calc(50% + 25 * var(--u) - var(--box) / 2);
-  top: calc(440 * var(--u) - var(--box) / 2);
-  width: var(--box);
-  height: var(--box);
-}
-
-.ring {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: calc(var(--size) + 1.5px);
-  height: calc(var(--size) + 1.5px);
-  border: 1.5px solid;
-  border-radius: 50%;
-}
-
-.ring-1 { --size: calc(340 * var(--u)); border-color: rgba(255, 255, 255, 0.1); }
-.ring-2 { --size: calc(232 * var(--u)); border-color: rgba(255, 255, 255, 0.2); }
-.ring-3 { --size: calc(140 * var(--u)); border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.06); }
-
-/* ---------- Act 2: check in, unlock ---------- */
-
-.cards {
-  padding-top: calc(160 * var(--u));
-  background: #fff;
-}
-
-.cards-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(20 * var(--u));
-}
-
-.card {
-  position: relative;
-  height: calc(900 * var(--u));
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: calc(32 * var(--u));
-  background: var(--surface);
-}
-
-.card-line {
-  position: absolute;
-  left: calc(56 * var(--u));
-  top: calc(56 * var(--u));
-  width: calc(478 * var(--u));
-  font-weight: 600;
-  font-size: calc(40 * var(--u));
-  line-height: calc(44 * var(--u));
-  letter-spacing: -0.02em;
-}
-
-.card .phone {
-  left: 50%;
-  top: calc(236 * var(--u));
-  margin-left: calc(-181 * var(--u));
-}
-
-.card .tile:nth-child(1) { left: calc(-3 * var(--u)); top: calc(300 * var(--u)); }
-.card .tile:nth-child(2) { left: calc(125 * var(--u)); top: calc(276 * var(--u)); }
-.card .tile:nth-child(3) { left: calc(253 * var(--u)); top: calc(300 * var(--u)); }
-
-/* ---------- Act 3: watch it add up ---------- */
+/* ---------- Watch it add up ---------- */
 
 .addup {
-  padding: calc(160 * var(--u)) 0;
-  background: #fff;
+  padding: calc(140 * var(--u)) 0;
+  background: #000;
+  color: #fff;
 }
 
 .addup-title {
-  text-align: center;
   font-weight: 600;
   font-size: calc(80 * var(--u));
   line-height: calc(84 * var(--u));
@@ -554,7 +592,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(20 * var(--u));
-  margin-top: calc(64 * var(--u));
+  margin-top: calc(76 * var(--u));
 }
 
 .bento-row {
@@ -572,12 +610,55 @@
   height: calc(580 * var(--u));
 }
 
+/* Cards: near black with a soft light in the middle and a bright chrome edge */
 .box {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   border-radius: calc(32 * var(--u));
-  background: var(--surface);
+  background:
+    radial-gradient(55.56% 55.56% at 55.56% 55.56%, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0)),
+    #090909;
+}
+
+.box-promise {
+  background: #090909;
+}
+
+.box::before,
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: max(1px, calc(1.5 * var(--u)));
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.box::before {
+  background: linear-gradient(to bottom right,
+    rgba(255, 255, 255, 0.9) 14.29%,
+    rgba(255, 255, 255, 0.14) 28.57%,
+    rgba(255, 255, 255, 0.6) 47.14%,
+    rgba(255, 255, 255, 0.1) 65.71%,
+    rgba(255, 255, 255, 0.45) 85.71%);
+}
+
+/* With a mouse, the edge also lights up near the pointer */
+.box::after {
+  background: radial-gradient(circle calc(240 * var(--u)) at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .box:hover::after {
+    opacity: 1;
+  }
 }
 
 .streak-count {
@@ -595,10 +676,10 @@
   position: absolute;
   left: calc(60 * var(--u));
   top: calc(399 * var(--u));
+  color: rgba(255, 255, 255, 0.55);
   font-weight: 500;
   font-size: calc(28 * var(--u));
   line-height: calc(34 * var(--u));
-  color: var(--ink-55);
   white-space: nowrap;
 }
 
@@ -606,26 +687,19 @@
   position: absolute;
   left: calc(505 * var(--u));
   top: calc(90 * var(--u));
-  width: calc(188.57 * var(--u));
+  width: calc(188.572 * var(--u));
   height: calc(440 * var(--u));
-}
-
-.chain img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.box-promise {
-  display: flex;
-  align-items: center;
-  background: #090909;
+  max-width: none;
 }
 
 .box-promise img {
-  width: 100%;
-  height: auto;
+  position: absolute;
+  left: calc(2 * var(--u));
+  top: calc(93 * var(--u));
+  width: calc(386 * var(--u));
+  height: calc(434 * var(--u));
+  max-width: none;
+  object-fit: cover;
 }
 
 .box-widgets {
@@ -669,49 +743,19 @@
 /* ---------- Closing ---------- */
 
 .closing {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(900 * var(--u));
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-
-.closing .photo {
-  top: calc(-30 * var(--u));
-  bottom: auto;
-  height: calc(960 * var(--u));
-  opacity: 0.28;
-}
-
-.closing .fade-top {
-  top: -1px;
-  height: calc(260 * var(--u) + 1px);
-  background: linear-gradient(#000, rgba(0, 0, 0, 0));
-}
-
-.closing .fade-bottom {
-  bottom: -1px;
-  height: calc(260 * var(--u) + 1px);
-  background: linear-gradient(rgba(0, 0, 0, 0), #000);
-}
-
-.signoff {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(36 * var(--u));
+  padding: calc(140 * var(--u)) 0 calc(199 * var(--u));
+  background: #fff;
   text-align: center;
 }
 
-.signoff-tilt {
+.closing-tilt {
   perspective: calc(800 * var(--u));
 }
 
-.signoff-icon {
+.closing-icon {
   position: relative;
   width: calc(144 * var(--u));
   height: calc(144 * var(--u));
@@ -719,7 +763,7 @@
   border-radius: 22.22%;
 }
 
-.signoff-icon img {
+.closing-icon img {
   width: 100%;
   height: 100%;
 }
@@ -728,24 +772,29 @@
   display: none;
 }
 
-.signoff-line {
+.closing-line {
+  margin-top: calc(48 * var(--u));
   font-weight: 600;
   font-size: calc(96 * var(--u));
   line-height: calc(96 * var(--u));
   letter-spacing: -0.04em;
   white-space: nowrap;
+  padding-right: 0.04em; /* same reason as .hero-title */
 }
 
-.pill-dark {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+.closing .pill {
+  margin-top: calc(48 * var(--u));
 }
 
-/* ---------- Phones ---------- */
+/* ---------- Phones (the 402 x 874 frames) ---------- */
 
 @media (max-width: 734px) {
   .hero {
-    padding: max(24px, calc(104 * var(--u) - 56px)) 20px calc(24 * var(--u));
+    height: calc(874 * var(--u));
+  }
+
+  .hero-intro {
+    padding: calc(104 * var(--u)) calc(20 * var(--u)) 0;
   }
 
   .hero-icon {
@@ -761,128 +810,147 @@
 
   .hero-sub {
     margin-top: calc(14 * var(--u));
-    max-width: none;
-    font-size: 17px;
-    line-height: 26px;
+    max-width: calc(362 * var(--u));
+    font-size: calc(17 * var(--u));
+    line-height: calc(26 * var(--u));
   }
 
   .hero .pill {
     margin-top: calc(24 * var(--u));
   }
 
+  /* The phone's screen sits in the middle of the page */
+  .hero-hand {
+    --k: calc(0.75 * var(--u));
+    left: calc(50% - 276.35 * var(--u));
+    top: calc(518 * var(--u));
+  }
+
+  /* The pictures start below the headline (--art-top) and shrink with --ku
+     on short screens; everything is placed from the middle of the page */
+  .step {
+    --ku: var(--u);
+    --art-top: calc(222 * var(--u));
+    height: calc(874 * var(--u));
+  }
+
+  .comp {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+
+  .comp .hand {
+    --k: calc(0.75 * var(--ku));
+    left: calc(50% - 276.35 * var(--ku));
+    top: calc(var(--art-top) + 84 * var(--ku));
+  }
+
+  .comp .notif {
+    --k: calc(0.84 * var(--ku));
+    left: calc(50% - 176.4 * var(--ku));
+    top: calc(var(--art-top) + 104 * var(--ku));
+  }
+
+  .comp .n1 {
+    display: none;
+  }
+
+  .comp .tile {
+    --k: calc(0.5714 * var(--ku));
+    top: calc(var(--art-top) + 8 * var(--ku));
+  }
+
+  .comp .tile-tiktok {
+    left: calc(50% - 112 * var(--ku));
+  }
+
+  .comp .tile-instagram {
+    left: calc(50% - 32 * var(--ku));
+    top: var(--art-top);
+  }
+
+  .comp .tile-youtube {
+    left: calc(50% + 48 * var(--ku));
+  }
+
+  .comp-title {
+    left: calc(20 * var(--u));
+    right: calc(20 * var(--u));
+    top: calc(76 * var(--u));
+    width: auto;
+    font-size: calc(34 * var(--u));
+    line-height: calc(40 * var(--u));
+  }
+
+  /* One reminder at a time, over the top of the phone */
+  .is-s1 .notif,
+  .is-s4 .notif,
+  .is-s2 .n3,
+  .is-s3 .n2 {
+    opacity: 0;
+  }
+
+  .is-s3 .tile {
+    opacity: 0.25;
+  }
+
+  .step-pill {
+    bottom: 24px;
+    gap: 0;
+    padding: 5px;
+  }
+
+  .comp .step-pill {
+    bottom: calc(24 * var(--u));
+  }
+
+  .seg {
+    height: 34px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .seg-1 { width: 118px; }
+  .seg-2 { width: 91px; }
+  .seg-3 { width: 108px; }
+
+  .step-thumb {
+    left: 5px;
+    top: 5px;
+    width: 118px;
+    height: 34px;
+  }
+
+  .is-s3 .step-thumb {
+    width: 91px;
+    transform: translateX(118px);
+  }
+
+  .is-s4 .step-thumb {
+    width: 108px;
+    transform: translateX(209px);
+  }
+
+  .film-section {
+    padding: calc(80 * var(--u)) calc(20 * var(--u));
+  }
+
   .film {
     width: 100%;
-    margin-top: calc(8 * var(--u));
   }
 
-  .film-control {
-    right: 16px;
-    bottom: 16px;
-  }
-
-  .night {
-    height: calc(760 * var(--u));
-  }
-
-  .night .fade-top { height: calc(180 * var(--u) + 1px); }
-  .night .fade-bottom { top: calc(360 * var(--u)); height: calc(400 * var(--u) + 1px); }
-
-  .night-line {
-    top: calc(596 * var(--u));
-    font-size: calc(40 * var(--u));
-    line-height: calc(44 * var(--u));
-  }
-
-  .act1-stage,
-  .act1-comp {
-    height: calc(860 * var(--s));
-  }
-
-  .act1-title {
-    top: calc(88 * var(--s));
-    font-size: calc(34 * var(--s));
-    line-height: calc(40 * var(--s));
-  }
-
-  .act1 .phone {
-    --k: calc(0.78 * var(--s));
-    top: calc(380 * var(--s));
-    margin-left: calc(-141.18 * var(--s));
-    box-shadow:
-      inset 0 0 0 calc(1.5 * var(--s)) rgba(255, 255, 255, 0.16),
-      0 calc(24 * var(--k)) calc(56 * var(--k)) rgba(0, 0, 0, 0.14);
-  }
-
-  .act1 .tile { --k: calc(76 / 112 * var(--s)); }
-  .act1 .tile:nth-child(1) { left: calc(50% - 130 * var(--s)); top: calc(264 * var(--s)); }
-  .act1 .tile:nth-child(2) { left: calc(50% - 38 * var(--s)); top: calc(252 * var(--s)); }
-  .act1 .tile:nth-child(3) { left: calc(50% + 54 * var(--s)); top: calc(264 * var(--s)); }
-
-  .act1 .notif {
-    --k: calc(0.82 * var(--s));
-    left: calc(50% - 172.2 * var(--s));
-    top: calc(436 * var(--s));
-  }
-
-  .showup {
-    height: calc(720 * var(--u));
-  }
-
-  .showup .fade-top { height: calc(220 * var(--u) + 1px); }
-  .showup .shade { top: calc(520 * var(--u)); height: calc(200 * var(--u) + 1px); }
-
-  .showup-title {
-    left: 20px;
-    top: calc(84 * var(--u));
-    font-size: calc(72 * var(--u));
-    line-height: calc(68 * var(--u));
-  }
-
-  .checkin {
-    --box: calc(220 * var(--u));
-    left: calc(50% + 15 * var(--u) - var(--box) / 2);
-    top: calc(338 * var(--u) - var(--box) / 2);
-  }
-
-  .ring-1 { --size: calc(220 * var(--u)); }
-  .ring-2 { --size: calc(150 * var(--u)); }
-  .ring-3 { --size: calc(92 * var(--u)); }
-
-  .showup .pin { --k: calc(56 / 72 * var(--u)); }
-
-  .cards {
-    padding-top: calc(80 * var(--u));
-  }
-
-  .cards-row {
-    grid-template-columns: 1fr;
-    gap: calc(16 * var(--u));
-  }
-
-  .card {
-    height: calc(560 * var(--u));
+  .film-frame {
     border-radius: calc(28 * var(--u));
   }
 
-  .card-line {
-    left: calc(24 * var(--u));
-    right: calc(24 * var(--u));
-    top: calc(28 * var(--u));
-    width: auto;
-    font-size: calc(26 * var(--u));
-    line-height: calc(30 * var(--u));
+  .film-control {
+    right: calc(16 * var(--u));
+    bottom: calc(16 * var(--u));
   }
-
-  .card .phone {
-    --k: calc(0.72 * var(--u));
-    top: calc(148 * var(--u));
-    margin-left: calc(-130.32 * var(--u));
-  }
-
-  .card .tile { --k: calc(72 / 112 * var(--u)); }
-  .card .tile:nth-child(1) { left: calc(8 * var(--u)); top: calc(214 * var(--u)); }
-  .card .tile:nth-child(2) { left: calc(94 * var(--u)); top: calc(198 * var(--u)); }
-  .card .tile:nth-child(3) { left: calc(180 * var(--u)); top: calc(214 * var(--u)); }
 
   .addup {
     padding: calc(96 * var(--u)) 0;
@@ -893,23 +961,16 @@
     line-height: calc(44 * var(--u));
   }
 
-  .bento,
-  .bento-row {
-    gap: calc(16 * var(--u));
-  }
-
   .bento {
-    margin-top: calc(40 * var(--u));
+    gap: calc(16 * var(--u));
+    margin-top: calc(32 * var(--u));
   }
 
   .bento-row-1,
   .bento-row-2 {
     grid-template-columns: 1fr;
+    gap: calc(16 * var(--u));
     height: auto;
-  }
-
-  .box {
-    border-radius: calc(28 * var(--u));
   }
 
   .box-streak {
@@ -939,16 +1000,33 @@
   }
 
   .box-promise {
-    padding: calc(18 * var(--u)) 0;
+    padding: calc(18 * var(--u)) calc(2 * var(--u)) calc(19 * var(--u));
   }
 
+  .box-promise img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 358 / 403;
+  }
+
+  /* Figma's phone sizes: widget 314 x 147 in a 360-tall card, month 314 x 330 */
   .box-widgets {
     gap: calc(14 * var(--u));
-    padding: calc(24 * var(--u));
+    padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(25 * var(--u));
+  }
+
+  .box-widgets .w-medium {
+    aspect-ratio: 314 / 147;
   }
 
   .box-month {
+    display: block;
     padding: calc(24 * var(--u));
+  }
+
+  .month img {
+    aspect-ratio: 314 / 330;
   }
 
   .month {
@@ -956,29 +1034,22 @@
   }
 
   .closing {
-    height: calc(640 * var(--u));
+    padding: calc(104 * var(--u)) calc(20 * var(--u)) calc(107 * var(--u));
   }
 
-  .closing .photo {
-    top: 0;
-    height: 100%;
-  }
-
-  .closing .fade-top { height: calc(180 * var(--u) + 1px); }
-  .closing .fade-bottom { height: calc(180 * var(--u) + 1px); }
-
-  .signoff {
-    gap: calc(28 * var(--u));
-  }
-
-  .signoff-icon {
+  .closing-icon {
     width: calc(96 * var(--u));
     height: calc(96 * var(--u));
   }
 
-  .signoff-line {
+  .closing-line {
+    margin-top: calc(32 * var(--u));
     font-size: calc(52 * var(--u));
     line-height: calc(52 * var(--u));
+  }
+
+  .closing .pill {
+    margin-top: calc(32 * var(--u));
   }
 }
 
@@ -987,7 +1058,8 @@
 @media (max-width: 734px) and (orientation: portrait) {
   .film {
     max-width: 440px;
-    aspect-ratio: 9 / 16;
+    margin: 0 auto;
+    aspect-ratio: 362 / 644; /* Figma's 9:16 frame, rounded to whole pixels */
   }
 }
 
@@ -1001,170 +1073,223 @@
   from { opacity: 0; }
 }
 
-/* Hero: icon, headline, line and pill rise in one after another (the app's spring, 0.06 s apart) */
+/* Hero: icon, headline, line, pill and phone rise in one after another (the app's spring, 0.06 s apart) */
 .motion .rise {
   animation: rise var(--spring-time) var(--spring) both, appear 0.4s ease-out both;
   animation-delay: calc(0.12s + var(--i, 0) * 0.06s);
 }
 
-.motion .film {
-  animation: appear 0.9s ease-out 0.42s both;
+/* The story. --s scales the 1440 x 900 stage to fit the window; the stage's
+   phone rests --rest from the top, and the hero is as tall as the phone has
+   to rise to get there (--y1); then each step lasts --step of scrolling. */
+.stage-wrap,
+.hand-wrap,
+.story-tail {
+  display: none;
 }
 
-/* The film grows from 90% to full size as you scroll */
+.motion .story {
+  --vh: 100vh;
+  --s: min(var(--u), var(--vh) / 900);
+  --comp-top: max((var(--vh) - 900 * var(--s)) / 2, var(--vh) - 1009 * var(--s));
+  --rest: calc(var(--comp-top) + 125 * var(--s));
+  --hero-hand: calc(676 * var(--u));
+  --y1: max(80px, var(--hero-hand) - var(--rest));
+  --step: calc(var(--vh) * 0.9);
+  position: relative;
+  overflow: clip;
+  background: #fff;
+  transition: background-color 0.6s ease;
+}
+
+@supports (height: 100svh) {
+  .motion .story {
+    --vh: 100svh;
+  }
+}
+
+.motion .story.is-dark {
+  background-color: #000;
+}
+
+.motion .stage-wrap,
+.motion .hand-wrap {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.motion .stage-wrap {
+  top: 0;
+  z-index: 2;
+}
+
+.motion .hand-wrap {
+  top: var(--hero-hand);
+  z-index: 1;
+}
+
+.motion .stage {
+  position: sticky;
+  top: 0;
+  height: var(--vh);
+}
+
+.motion .stage .comp {
+  top: var(--comp-top);
+}
+
+/* The phone scrolls up with the hero, then stays put at its spot in the stage */
+.motion .hand-track {
+  position: sticky;
+  top: var(--rest);
+  height: calc(var(--vh) - var(--rest));
+}
+
+.motion .stage-hand {
+  --k: var(--s);
+  left: calc(50% - 369 * var(--s));
+  top: 0;
+}
+
+.motion .story-tail {
+  display: block;
+  height: var(--vh);
+}
+
+.motion .hero {
+  height: var(--y1);
+  overflow: visible;
+  background: none;
+}
+
+.motion .hero-hand {
+  display: none;
+}
+
+.motion .hero-intro {
+  transition: opacity 0.35s ease;
+}
+
+.motion .story.is-on .hero-intro {
+  opacity: 0;
+}
+
+/* The step blocks only set how long each step lasts; their headings and
+   picture descriptions stay for screen readers */
+.motion .step {
+  height: var(--step);
+  overflow: visible;
+  background: none;
+}
+
+.motion .step .comp {
+  opacity: 0;
+}
+
+.motion .step .comp-art > *,
+.motion .step .step-pill {
+  display: none;
+}
+
+/* What changes between steps, and how */
+.motion .hand-track .hand-screen {
+  transition: opacity 0.5s ease;
+}
+
+.motion .stage .comp-title {
+  opacity: 0;
+  transform: translateY(calc(16 * var(--s)));
+  transition: opacity 0.35s ease, transform 0.6s var(--ease-out);
+}
+
+.motion .stage.is-s1 .t1,
+.motion .stage.is-s2 .t2,
+.motion .stage.is-s3 .t3,
+.motion .stage.is-s4 .t4 {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}
+
+.motion .stage .notif {
+  transform: translateY(calc(-14 * var(--k))) scale(0.97);
+  transition: opacity 0.45s ease, transform var(--spring-time) var(--spring);
+}
+
+.motion .stage:not(.is-s0) .notif {
+  transform: none;
+}
+
+/* The apps pop in, then lock one after another (and unlock together) */
+.motion .stage .tile-instagram { --lag: 0.12s; }
+.motion .stage .tile-youtube { --lag: 0.24s; }
+
+.motion .stage .tile {
+  transform: scale(0.6);
+  transition: opacity 0.4s ease, transform var(--spring-time) var(--spring);
+  transition-delay: calc(var(--lag, 0s) / 2);
+}
+
+.motion .stage:not(.is-s0) .tile {
+  transform: none;
+}
+
+.motion .stage .tile-face {
+  transition: filter 0.4s ease;
+}
+
+.motion .stage .tile-icon::after {
+  transition: box-shadow 0.4s ease;
+}
+
+.motion .stage .tile-badge {
+  transition: opacity 0.2s ease, transform var(--spring-time) var(--spring);
+}
+
+.motion .stage.is-s2 .tile-face,
+.motion .stage.is-s2 .tile-icon::after,
+.motion .stage.is-s2 .tile-badge {
+  transition-delay: calc(0.2s + var(--lag, 0s));
+}
+
+.motion .stage .step-pill {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.35s ease, transform 0.5s var(--ease-out), visibility 0s linear 0.5s;
+}
+
+.motion .stage:not(.is-s0) .step-pill {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+  transition-delay: 0s;
+  pointer-events: auto;
+}
+
+.motion .stage .step-thumb {
+  transition: transform var(--spring-time) var(--spring), width var(--spring-time) var(--spring);
+}
+
+.motion .stage .seg {
+  transition: color 0.3s ease;
+}
+
+/* The film grows from 90% to full size as it comes up */
 .motion .film-frame {
   transform: scale(calc(0.9 + 0.1 * var(--grow, 0)));
   will-change: transform;
 }
 
-/* Lines that fade up as they come into view */
-.motion .reveal {
-  opacity: 0;
-  transform: translateY(calc(40 * var(--u)));
-  transition:
-    opacity 0.9s var(--ease-out) var(--d, 0s),
-    transform 1.1s var(--ease-out) var(--d, 0s);
-}
-
-.motion .reveal.in {
-  opacity: 1;
-  transform: none;
-}
-
-.motion [data-scene] {
-  --e: 0;
-  --t: 0;
-}
-
-/* Night: the photo comes up out of black and slowly pushes in */
-.motion .night .photo {
-  opacity: clamp(0, (var(--e) - 0.1) * 2, 1);
-}
-
-.motion .night .photo img {
-  transform: scale(calc(1 + 0.08 * var(--t)));
-  will-change: transform;
-}
-
-/* Act 1 holds while you scroll through it */
-.motion .act1 {
-  height: 250vh;
-}
-
-.motion .act1-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  --s: min(var(--u), 100vh / 820);
-}
-
-@supports (height: 100svh) {
-  .motion .act1-stage {
-    height: 100svh;
-    --s: min(var(--u), 100svh / 820);
-  }
-}
-
-.motion .act1-comp {
-  top: max(0px, (100% - 1100 * var(--s)) / 2);
-}
-
-/* The phone rises, the reminder drops in, the screen turns to the lock... */
-.motion .act1 .phone {
-  transform: translateY(calc((1 - var(--rise, 0)) * 420 * var(--s)));
-  will-change: transform;
-}
-
-.motion .act1 .notif {
-  opacity: 0;
-  transform: translateY(calc(-36 * var(--s))) scale(0.94);
-  transition: opacity 0.3s ease, transform var(--spring-time) var(--spring);
-}
-
-.motion .act1.s1 .notif {
-  opacity: 1;
-  transform: none;
-}
-
-.motion .act1 .scr-lock {
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-
-.motion .act1.s2 .scr-lock {
-  opacity: 1;
-}
-
-/* ...then TikTok, Instagram and YouTube lock one at a time
-   (the faint edge stays, so the black TikTok tile shows on the black page) */
-.motion .act1 .tile-lock {
-  background-color: rgba(61, 61, 61, 0);
-  transition: background-color 0.35s ease;
-}
-
-.motion .act1 .tile-badge {
-  opacity: 0;
-  transform: scale(0.3);
-  transition: opacity 0.15s ease, transform var(--spring-time) var(--spring);
-}
-
-.motion .act1.s3 .tile:nth-child(1) .tile-lock,
-.motion .act1.s4 .tile:nth-child(2) .tile-lock,
-.motion .act1.s5 .tile:nth-child(3) .tile-lock {
-  background-color: rgba(61, 61, 61, 0.721);
-}
-
-.motion .act1.s3 .tile:nth-child(1) .tile-badge,
-.motion .act1.s4 .tile:nth-child(2) .tile-badge,
-.motion .act1.s5 .tile:nth-child(3) .tile-badge {
-  opacity: 1;
-  transform: none;
-}
-
-/* Show up: the gym fades up from black, "Show up." comes in big,
-   the pin drops onto the gym and its rings pulse out once */
-.motion .showup .photo {
-  opacity: clamp(0, (var(--e) - 0.15) * 1.8, 1);
-}
-
-.motion .showup-title {
-  opacity: 0;
-  transform: scale(1.12);
-  transition: opacity 0.9s var(--ease-out), transform 1.4s var(--ease-out);
-}
-
-.motion .showup-title.in {
-  opacity: 1;
-  transform: none;
-}
-
-.motion .checkin .pin {
-  opacity: 0;
-  transform: translateY(calc(-150 * var(--u)));
-  transition: opacity 0.2s ease 0.45s, transform 0.7s var(--spring) 0.45s;
-}
-
-.motion .checkin .ring {
-  opacity: 0;
-  transform: scale(0.55);
-  transition: opacity 0.6s ease, transform 1s var(--ease-out);
-}
-
-.motion .checkin.in .pin,
-.motion .checkin.in .ring {
-  opacity: 1;
-  transform: none;
-}
-
-.motion .checkin.in .ring-3 { transition-delay: 0.95s; }
-.motion .checkin.in .ring-2 { transition-delay: 1.07s; }
-.motion .checkin.in .ring-1 { transition-delay: 1.19s; }
-
-/* Check in, unlock: the cards rise in one after the other, then their phones play */
-.motion .card,
+/* Lines and cards that fade up as they come into view */
+.motion .reveal,
 .motion .box {
   opacity: 0;
-  transform: translateY(calc(80 * var(--u)));
+  transform: translateY(calc(40 * var(--u)));
   transition:
     opacity 0.9s var(--ease-out) var(--d, 0s),
     transform 1.1s var(--ease-out) var(--d, 0s);
@@ -1174,62 +1299,13 @@
   transform: translateY(calc(60 * var(--u)));
 }
 
-.motion .card.in,
+.motion .reveal.in,
 .motion .box.in {
   opacity: 1;
   transform: none;
 }
 
-.motion .card .scr-found,
-.motion .card .scr-unlocked {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-.motion .card.done .scr-found,
-.motion .card.done .scr-unlocked {
-  opacity: 1;
-}
-
-.motion .card .tile {
-  opacity: 0;
-  transform: scale(0.5);
-  transition: opacity 0.2s ease, transform var(--spring-time) var(--spring);
-}
-
-.motion .card.done .tile {
-  opacity: 1;
-  transform: none;
-}
-
-.motion .card.done .tile:nth-child(1) { transition-delay: 0.5s; }
-.motion .card.done .tile:nth-child(2) { transition-delay: 0.62s; }
-.motion .card.done .tile:nth-child(3) { transition-delay: 0.74s; }
-
-/* Add up: the chain's top link drops onto the rest; the month fills in */
-.motion .chain-top {
-  opacity: 0;
-  transform: translateY(-24%);
-  transition: opacity 0.25s ease, transform 0.75s var(--spring);
-}
-
-.motion .box-streak.in .chain-top {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.45s;
-}
-
-/* The gaps where the links cross show once the top link has landed */
-.motion .chain-gap {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.motion .box-streak.in .chain-gap {
-  opacity: 1;
-  transition-delay: 0.8s;
-}
-
+/* The month fills in */
 .motion .month-base {
   filter: grayscale(1);
 }
@@ -1250,8 +1326,8 @@
 }
 
 /* Closing: the icon tips a little as you scroll and its shine follows */
-.motion .signoff-icon {
-  transform: rotateX(calc((0.5 - var(--t)) * 28deg)) rotateY(calc((var(--t) - 0.5) * 16deg));
+.motion .closing-icon {
+  transform: rotateX(calc((0.5 - var(--t, 0.5)) * 28deg)) rotateY(calc((var(--t, 0.5) - 0.5) * 16deg));
   will-change: transform;
 }
 
@@ -1261,28 +1337,27 @@
   inset: 0;
   background: linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 62%) no-repeat;
   background-size: 300% 100%;
-  background-position: calc((1 - var(--t)) * 200% - 50%) 0;
+  background-position: calc((1 - var(--t, 0.5)) * 200% - 50%) 0;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
 
 @media (max-width: 734px) {
-  .motion .act1 {
-    height: 210vh;
+  /* On phones the stage is the whole screen: the headline stays full size and
+     the pictures below it shrink on short screens (--ku), so the top three
+     quarters of the phone's screen stay above the pill */
+  .motion .story {
+    --ku: min(var(--u), clamp(0.6px, (var(--vh) - 298px) / 447.5, 1px));
+    --art-top: max(222 * var(--u), var(--vh) - 747 * var(--ku));
+    --comp-top: 0px;
+    --rest: calc(var(--art-top) + 84 * var(--ku));
+    --hero-hand: calc(518 * var(--u));
+    --step: calc(var(--vh) * 0.85);
   }
 
-  .motion .act1-stage {
-    --s: min(var(--u), 100vh / 580);
-  }
-
-  @supports (height: 100svh) {
-    .motion .act1-stage {
-      --s: min(var(--u), 100svh / 580);
-    }
-  }
-
-  .motion .act1-comp {
-    top: max(0px, (100% - 860 * var(--s)) / 2);
+  .motion .stage-hand {
+    --k: calc(0.75 * var(--ku));
+    left: calc(50% - 276.35 * var(--ku));
   }
 
   .motion .reveal {

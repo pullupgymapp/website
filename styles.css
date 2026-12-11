@@ -164,41 +164,62 @@ button {
   white-space: nowrap;
 }
 
-/* Top bar: frosted white, and dark over the dark parts of the home page */
+/* Top bar: a frosted pill floating over the page, dark over the dark parts
+   of the home page */
 
 .nav {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 20px;
+  left: 50%;
   z-index: 50;
-  height: 64px;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 -1px rgba(10, 10, 10, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 560px;
+  height: 50px;
+  padding: 0 9px 0 21px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 10, 10, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.06);
   color: var(--ink);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  transform: translateX(-50%);
   transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
 }
 
 .nav[data-theme="dark"] {
-  background: rgba(0, 0, 0, 0.55);
-  box-shadow: inset 0 -1px rgba(255, 255, 255, 0.1);
+  background: rgba(20, 20, 20, 0.7);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.3);
   color: #fff;
 }
 
-.nav-inner {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .nav-logo {
+  position: relative;
   display: block;
   width: 118px;
   height: 32px;
-  background: currentColor;
-  -webkit-mask: url("images/logo.svg") center / contain no-repeat;
-  mask: url("images/logo.svg") center / contain no-repeat;
+}
+
+.nav-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.4s ease;
+}
+
+.nav-logo .logo-white,
+.nav[data-theme="dark"] .logo-ink {
+  opacity: 0;
+}
+
+.nav[data-theme="dark"] .logo-white {
+  opacity: 1;
 }
 
 .nav-actions {
@@ -238,7 +259,12 @@ button {
 }
 
 @media (max-width: 734px) {
-  .nav { height: 56px; }
+  .nav {
+    top: 12px;
+    width: calc(100% - 24px);
+    height: 46px;
+    padding: 0 7px 0 17px;
+  }
 }
 
 /* Narrow phones: a little less space between the links, and below 371 px
@@ -251,10 +277,10 @@ button {
   .nav-pill { display: none; }
 }
 
-/* Support, Privacy and Terms */
+/* Support, Privacy and Terms (the top padding clears the floating top bar) */
 
 .doc {
-  padding-top: 48px;
+  padding-top: 104px;
   padding-bottom: 96px;
 }
 
@@ -282,7 +308,7 @@ button {
 }
 
 @media (min-width: 735px) {
-  .doc { padding-top: 120px; padding-bottom: 200px; }
+  .doc { padding-top: 184px; padding-bottom: 200px; }
   .doc-title { font-size: 64px; line-height: 67px; margin-bottom: 52px; }
   .doc p { font-size: 20px; line-height: 30px; }
   .doc p + p { margin-top: 20px; }
@@ -294,7 +320,7 @@ button {
   position: relative;
   z-index: 1;
   background: #fff;
-  box-shadow: inset 0 1px var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .site-footer .container {
