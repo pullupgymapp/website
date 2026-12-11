@@ -3,11 +3,11 @@
    the 402-wide ones: var(--u) is one Figma pixel (see styles.css).
 
    Motion only runs when the page head adds html.motion (not with Reduce
-   Motion on). Then the hero and the four steps are one picture, the stage,
+   Motion on). Then the hero and the five steps are one picture, the stage,
    that holds while you scroll: home.js moves it from step to step (.is-s0 to
-   .is-s4) and the phone rises into it from the hero by itself (it is sticky).
+   .is-s5) and the phone rises into it from the hero by itself (it is sticky).
    Without motion each step is its own still picture, as in Figma, drawn by
-   the same .is-s1 to .is-s4 rules. */
+   the same .is-s1 to .is-s5 rules. */
 
 .home main {
   overflow-x: clip;
@@ -49,13 +49,44 @@
   opacity: 0;
 }
 
-/* Lock, then check-in, then unlocked: each lands on top of the one before */
-.is-s2 .hs-lock,
+/* The feed: a still, and over it (with motion) a short looping video cut to
+   the screen, shown once it plays. The black edge around it stays the still's. */
+.hs-feed img,
+.hs-feed video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.hs-feed video {
+  -webkit-mask: url("images/hand/feed-mask.png") 0 0 / 100% 100% no-repeat;
+  mask: url("images/hand/feed-mask.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hs-feed.playing video {
+  opacity: 1;
+}
+
+/* Feed, block screen, countdown, check-in, unlocked: each lands on top of the one before */
+.is-s1 .hs-feed,
+.is-s2 .hs-feed,
+.is-s3 .hs-feed,
+.is-s4 .hs-feed,
+.is-s5 .hs-feed,
+.is-s2 .hs-blocked,
+.is-s3 .hs-blocked,
+.is-s4 .hs-blocked,
+.is-s5 .hs-blocked,
 .is-s3 .hs-lock,
 .is-s4 .hs-lock,
-.is-s3 .hs-checkin,
+.is-s5 .hs-lock,
 .is-s4 .hs-checkin,
-.is-s4 .hs-unlocked {
+.is-s5 .hs-checkin,
+.is-s5 .hs-unlocked {
   opacity: 1;
 }
 
@@ -114,12 +145,14 @@
 
 /* Locked: greyed and dimmed (Figma: grey 55% as saturation, then black 38%), with a lock badge */
 .is-s2 .tile,
-.is-s3 .tile {
+.is-s3 .tile,
+.is-s4 .tile {
   --edge: 1.5;
 }
 
 .is-s2 .tile-face,
-.is-s3 .tile-face {
+.is-s3 .tile-face,
+.is-s4 .tile-face {
   filter: saturate(0.45) brightness(0.62);
 }
 
@@ -147,18 +180,20 @@
 }
 
 .is-s2 .tile-badge,
-.is-s3 .tile-badge {
+.is-s3 .tile-badge,
+.is-s4 .tile-badge {
   opacity: 1;
   transform: none;
 }
 
 .is-s1 .tile,
 .is-s2 .tile,
-.is-s4 .tile {
+.is-s3 .tile,
+.is-s5 .tile {
   opacity: 1;
 }
 
-.is-s3 .tile {
+.is-s4 .tile {
   opacity: 0.2;
 }
 
@@ -230,17 +265,20 @@
 
 .is-s2 .n1,
 .is-s2 .n2,
-.is-s3 .n3 {
+.is-s3 .n1,
+.is-s3 .n2,
+.is-s4 .n3 {
   opacity: 1;
 }
 
 .is-s2 .n3,
-.is-s3 .n1,
-.is-s3 .n2 {
+.is-s3 .n3,
+.is-s4 .n1,
+.is-s4 .n2 {
   opacity: 0.2;
 }
 
-.is-s4 .notif {
+.is-s5 .notif {
   opacity: 0.45;
 }
 
@@ -288,8 +326,9 @@
 .is-s0 .seg-1,
 .is-s1 .seg-1,
 .is-s2 .seg-1,
-.is-s3 .seg-2,
-.is-s4 .seg-3 {
+.is-s3 .seg-1,
+.is-s4 .seg-2,
+.is-s5 .seg-3 {
   color: var(--ink);
 }
 
@@ -309,12 +348,12 @@
   background: #fff;
 }
 
-.is-s3 .step-thumb {
+.is-s4 .step-thumb {
   width: 113px;
   transform: translateX(146px);
 }
 
-.is-s4 .step-thumb {
+.is-s5 .step-thumb {
   width: 133px;
   transform: translateX(261px);
 }
@@ -371,7 +410,7 @@
   top: calc(676 * var(--u));
 }
 
-/* ---------- The four steps (Figma pixels of the 1440 x 900 frames, times --s) ---------- */
+/* ---------- The five steps (Figma pixels of the 1440 x 900 frames, times --s) ---------- */
 
 .step {
   --s: var(--u);
@@ -381,7 +420,7 @@
   background: #000;
 }
 
-.step.is-s4 {
+.step.is-s5 {
   background: #fff;
 }
 
@@ -460,7 +499,7 @@
 }
 
 .t4,
-.is-s4 .comp-title {
+.is-s5 .comp-title {
   color: var(--ink);
 }
 
@@ -888,13 +927,14 @@
 
   /* One reminder at a time, over the top of the phone */
   .is-s1 .notif,
-  .is-s4 .notif,
+  .is-s5 .notif,
   .is-s2 .n3,
-  .is-s3 .n2 {
+  .is-s3 .n3,
+  .is-s4 .n2 {
     opacity: 0;
   }
 
-  .is-s3 .tile {
+  .is-s4 .tile {
     opacity: 0.25;
   }
 
@@ -925,12 +965,12 @@
     height: 34px;
   }
 
-  .is-s3 .step-thumb {
+  .is-s4 .step-thumb {
     width: 91px;
     transform: translateX(118px);
   }
 
-  .is-s4 .step-thumb {
+  .is-s5 .step-thumb {
     width: 108px;
     transform: translateX(209px);
   }
@@ -1208,8 +1248,9 @@
 
 .motion .stage.is-s1 .t1,
 .motion .stage.is-s2 .t2,
-.motion .stage.is-s3 .t3,
-.motion .stage.is-s4 .t4 {
+.motion .stage.is-s3 .t2,
+.motion .stage.is-s4 .t3,
+.motion .stage.is-s5 .t4 {
   opacity: 1;
   transform: none;
   transition-delay: 0.15s;

@@ -48,7 +48,7 @@
   </header>
 
   <main>
-    <!-- The hero and the four steps. With motion they are one picture (the
+    <!-- The hero and the five steps. With motion they are one picture (the
          stage) that holds while you scroll, and the hero's phone rises into
          it; the hero and step blocks below then only set the scroll length.
          Without motion each step is its own still picture, as in Figma. -->
@@ -73,7 +73,7 @@
             <div class="notif n3">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288">
               <div class="notif-text">
-                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
                 <span class="notif-body">Your apps unlock in 45 min.</span>
               </div>
             </div>
@@ -88,8 +88,8 @@
           <nav class="step-pill" aria-label="Steps">
             <span class="step-thumb" aria-hidden="true"></span>
             <a class="seg seg-1" href="#step-1">Before the gym</a>
-            <a class="seg seg-2" href="#step-3">At the gym</a>
-            <a class="seg seg-3" href="#step-4">After the gym</a>
+            <a class="seg seg-2" href="#step-4">At the gym</a>
+            <a class="seg seg-3" href="#step-5">After the gym</a>
           </nav>
         </div>
       </div>
@@ -99,6 +99,11 @@
           <div class="hand stage-hand">
             <div class="hand-in rise" style="--i: 4">
               <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" decoding="async">
+              <div class="hand-screen hs-feed">
+                <img src="images/hand/feed.webp" srcset="images/hand/feed.webp 1x, images/hand/feed@2x.webp 2x" alt="" width="299" height="632" decoding="async">
+                <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" data-src="media/feed.mp4"></video>
+              </div>
+              <img class="hand-screen hs-blocked" src="images/hand/blocked.webp" srcset="images/hand/blocked.webp 1x, images/hand/blocked@2x.webp 2x" alt="" width="299" height="632" decoding="async">
               <img class="hand-screen hs-lock" src="images/hand/lock.webp" srcset="images/hand/lock.webp 1x, images/hand/lock@2x.webp 2x" alt="" width="299" height="632" decoding="async">
               <img class="hand-screen hs-checkin" src="images/hand/checkin.webp" srcset="images/hand/checkin.webp 1x, images/hand/checkin@2x.webp 2x" alt="" width="299" height="632" decoding="async">
               <img class="hand-screen hs-unlocked" src="images/hand/unlocked.webp" srcset="images/hand/unlocked.webp 1x, images/hand/unlocked@2x.webp 2x" alt="" width="299" height="632" decoding="async">
@@ -122,9 +127,10 @@
       <div class="step is-s1" id="step-1" data-nav="dark">
         <div class="comp">
           <h2 class="comp-title">Stop doomscrolling…</h2>
-          <div class="comp-art" role="img" aria-label="A phone open on Pull Up’s home screen. TikTok, Instagram and YouTube are still open.">
+          <div class="comp-art" role="img" aria-label="A phone scrolling a video feed. TikTok, Instagram and YouTube are open.">
             <div class="hand">
               <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+              <img class="hand-screen hs-feed" src="images/hand/feed.webp" srcset="images/hand/feed.webp 1x, images/hand/feed@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
             </div>
             <div class="notif n1">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
@@ -143,7 +149,7 @@
             <div class="notif n3">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
               <div class="notif-text">
-                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
                 <span class="notif-body">Your apps unlock in 45 min.</span>
               </div>
             </div>
@@ -158,7 +164,44 @@
       <div class="step is-s2" id="step-2" data-nav="dark">
         <div class="comp">
           <h2 class="comp-title">Autoblock<br class="m"> distracting apps<br class="m"> <span>before your workout.</span></h2>
-          <div class="comp-art" role="img" aria-label="Two reminders from Pull Up: Gym in 1 hour, and Gym in 30 minutes, your apps are locked until you check in. The phone shows the lock, and TikTok, Instagram and YouTube are locked.">
+          <div class="comp-art" role="img" aria-label="Two reminders from Pull Up: Gym in 1 hour, and Gym in 30 minutes, your apps are locked until you check in. A block screen cuts off the feed on the phone, and TikTok, Instagram and YouTube are locked.">
+            <div class="hand">
+              <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
+              <img class="hand-screen hs-blocked" src="images/hand/blocked.webp" srcset="images/hand/blocked.webp 1x, images/hand/blocked@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
+            </div>
+            <div class="notif n1">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 1 hour</span><span class="notif-time">4:00 PM</span></div>
+                <span class="notif-body">5:00 PM at Lift District. Your streak is on the line.</span>
+              </div>
+            </div>
+            <div class="notif n2">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Gym in 30 minutes</span><span class="notif-time">4:30 PM</span></div>
+                <span class="notif-body">Your apps are locked until you check in.</span>
+              </div>
+            </div>
+            <div class="notif n3">
+              <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
+              <div class="notif-text">
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
+                <span class="notif-body">Your apps unlock in 45 min.</span>
+              </div>
+            </div>
+            <div class="tile tile-tiktok"><div class="tile-icon"><div class="tile-face"><img src="images/apps/tiktok.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-instagram"><div class="tile-icon"><div class="tile-face"><img src="images/apps/instagram.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+            <div class="tile tile-youtube"><div class="tile-icon"><div class="tile-face"><img src="images/apps/youtube.svg" alt="" loading="lazy"></div></div><span class="tile-badge"><img src="images/lock.svg" alt="" loading="lazy"></span></div>
+          </div>
+          <div class="step-pill" aria-hidden="true"><span class="seg seg-1 on">Before the gym</span><span class="seg seg-2">At the gym</span><span class="seg seg-3">After the gym</span></div>
+        </div>
+      </div>
+
+      <div class="step is-s3" id="step-3" data-nav="dark">
+        <div class="comp">
+          <p class="comp-title" aria-hidden="true">Autoblock<br class="m"> distracting apps<br class="m"> <span>before your workout.</span></p>
+          <div class="comp-art" role="img" aria-label="The phone shows Pull Up’s App Block tab counting down to unlock. TikTok, Instagram and YouTube stay locked.">
             <div class="hand">
               <img class="hand-base" src="images/hand/home.webp" srcset="images/hand/home.webp 1x, images/hand/home@2x.webp 2x" alt="" width="652" height="884" loading="lazy" decoding="async">
               <img class="hand-screen hs-lock" src="images/hand/lock.webp" srcset="images/hand/lock.webp 1x, images/hand/lock@2x.webp 2x" alt="" width="299" height="632" loading="lazy" decoding="async">
@@ -180,7 +223,7 @@
             <div class="notif n3">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
               <div class="notif-text">
-                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
                 <span class="notif-body">Your apps unlock in 45 min.</span>
               </div>
             </div>
@@ -192,7 +235,7 @@
         </div>
       </div>
 
-      <div class="step is-s3" id="step-3" data-nav="dark">
+      <div class="step is-s4" id="step-4" data-nav="dark">
         <div class="comp">
           <h2 class="comp-title">And show up.</h2>
           <div class="comp-art" role="img" aria-label="Checked in at Lift District: your apps unlock in 45 min. The phone shows the check-in.">
@@ -217,7 +260,7 @@
             <div class="notif n3">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
               <div class="notif-text">
-                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
                 <span class="notif-body">Your apps unlock in 45 min.</span>
               </div>
             </div>
@@ -229,7 +272,7 @@
         </div>
       </div>
 
-      <div class="step is-s4" id="step-4" data-nav="light">
+      <div class="step is-s5" id="step-5" data-nav="light">
         <div class="comp">
           <h2 class="comp-title">After your workout, apps unlock.</h2>
           <div class="comp-art" role="img" aria-label="The phone shows your apps unlocked. TikTok, Instagram and YouTube are open again.">
@@ -254,7 +297,7 @@
             <div class="notif n3">
               <img class="notif-icon" src="images/app-icon.webp" alt="" width="288" height="288" loading="lazy">
               <div class="notif-text">
-                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">5:02 PM</span></div>
+                <div class="notif-top"><span class="notif-title">Checked in at Lift District</span><span class="notif-time">4:56 PM</span></div>
                 <span class="notif-body">Your apps unlock in 45 min.</span>
               </div>
             </div>

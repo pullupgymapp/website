@@ -1,13 +1,17 @@
-"""Make the website's hand pictures from the Figma hand composites.
+"""Make the website's hand pictures from the hand composites.
 
-The four composites (home, lock, checkin, unlocked) are the same picture of
-the hand except inside the phone screen. The page shows the Home one whole
-and lays just the screen part of the others over it, so this writes:
+The six composites (home, feed, blocked, lock, checkin, unlocked) are the same
+picture of the hand except inside the phone screen. The page shows the Home
+one whole and lays just the screen part of the others over it, so this writes:
 
   home.webp / home@2x.webp            the whole picture (652 / 1304 wide)
   <screen>.webp / <screen>@2x.webp    only the screen part, cut on a rounded
                                       shape that ends a few pixels into the
                                       phone's black edge, transparent outside
+  feed-mask.png                       the shape the feed's video is cut to
+                                      (2x): just past the screen's edge, so
+                                      the black edge around it stays the
+                                      still picture's
 
 and prints where the screen part sits on the whole picture (in %).
 
@@ -21,20 +25,22 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 SRC, OUT, VER = sys.argv[1], sys.argv[2], sys.argv[3]
-SCREENS = ['lock', 'checkin', 'unlocked']
+SCREENS = ['feed', 'blocked', 'lock', 'checkin', 'unlocked']
 
 # Screen corners on the 1304 x 1768 picture: top left, top right, bottom right, bottom left
 QUAD = [(455.7, 28.0), (1029.6, 32.9), (1018.1, 1278.2), (445.4, 1273.2)]
 RADIUS = 76.0   # the screen's corner radius, in picture pixels
 PAD = 5.0       # how far the cut reaches past the screen, into the black edge
+VIDEO_PAD = 2.0  # how far the feed video's (soft-edged) cut reaches past the screen
 
 
 def load(name):
     return Image.open(f'{SRC}/hand-{name}.png').convert('RGBA')
 
 
-def rounded_quad_mask(size, quad, radius, pad, ss=4):
-    """The screen's rounded shape grown by pad, as a 0/255 mask."""
+def rounded_quad_mask(size, quad, radius, pad, ss=4, soft=False):
+    """The screen's rounded shape grown by pad: a true/false mask, or with
+    soft, its 0-255 coverage (smooth edge)."""
     (x0, y0), (x1, y1), (x2, y2), (x3, y3) = quad
     cx = (x0 + x1 + x2 + x3) / 4
     cy = (y0 + y1 + y2 + y3) / 4
@@ -49,6 +55,8 @@ def rounded_quad_mask(size, quad, radius, pad, ss=4):
     # PIL turns counter-clockwise for a positive angle; the screen leans clockwise
     big = big.rotate(-angle, resample=Image.BICUBIC, center=(cx * ss, cy * ss))
     small = big.resize(size, Image.BOX)
+    if soft:
+        return np.asarray(small), angle
     return (np.asarray(small) >= 128), angle
 
 
@@ -97,6 +105,12 @@ for n in SCREENS:
     part.putalpha(alpha)
     save(part, f'{OUT}/{n}@2x.webp')
     save(half(part), f'{OUT}/{n}.webp')
+
+# The feed video's cut, on the same box: it must stay inside the still's cut
+video_cover, _ = rounded_quad_mask((W, H), QUAD, RADIUS, VIDEO_PAD, soft=True)
+print(f'video cut pixels outside the still\'s cut: {int(((video_cover > 0) & ~mask).sum())}')
+video_alpha = Image.fromarray(video_cover).crop(box)
+Image.merge('LA', (Image.new('L', video_alpha.size, 0), video_alpha)).save(f'{OUT}/feed-mask.png', optimize=True)
 
 place = {
     'box_px': box,

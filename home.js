@@ -34,7 +34,7 @@
   var handTrack = story && story.querySelector('.hand-track');
   var steps = story ? all('.step', story) : [];
   var stepLinks = stage ? all('.step-pill a', stage) : [];
-  var LINK_FOR_STEP = [-1, 0, 0, 1, 2]; // the pill part each step lights up
+  var LINK_FOR_STEP = [-1, 0, 0, 0, 1, 2]; // the pill part each step lights up
   var starts = [];
   var current = 0;
 
@@ -52,11 +52,12 @@
       element.className = element.className.replace(/\bis-s\d\b/, 'is-s' + n);
     });
     story.classList.toggle('is-on', n > 0);
-    story.classList.toggle('is-dark', n >= 1 && n <= 3);
+    story.classList.toggle('is-dark', n >= 1 && n <= 4);
     stepLinks.forEach(function (link, i) {
       if (i === LINK_FOR_STEP[n]) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
     });
+    updateFeed();
   }
 
   function updateStory() {
@@ -77,6 +78,44 @@
       event.preventDefault();
       window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset + 1, behavior: 'smooth' });
     });
+  }
+
+  /* ---------- The feed in the phone: a short loop that plays only at step 1 ---------- */
+
+  var feed = handTrack && handTrack.querySelector('.hs-feed');
+  var feedVideo = feed && feed.querySelector('video');
+  var feedPause = 0;
+
+  function loadFeed() {
+    if (feedVideo.getAttribute('src')) return;
+    feedVideo.preload = 'auto';
+    feedVideo.src = feedVideo.getAttribute('data-src');
+  }
+
+  function updateFeed() {
+    if (!feedVideo) return;
+    clearTimeout(feedPause);
+    if (current === 1) {
+      loadFeed();
+      var playing = feedVideo.play();
+      // Refused (Low Power Mode, autoplay turned off): the still stays
+      if (playing && playing.catch) playing.catch(function () {});
+    } else if (!feedVideo.paused) {
+      // Pause once the next screen has faded in over it
+      feedPause = setTimeout(function () { feedVideo.pause(); }, 600);
+    }
+  }
+
+  if (feedVideo) {
+    feedVideo.addEventListener('playing', function () {
+      feed.classList.add('playing');
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) updateFeed();
+    });
+    // Load it once the page is in, so it's ready by step 1
+    if (document.readyState === 'complete') loadFeed();
+    else window.addEventListener('load', loadFeed);
   }
 
   /* ---------- Film: plays muted on a loop while in view; the button pauses it ---------- */
@@ -191,7 +230,7 @@
     if (story) {
       box = story.getBoundingClientRect();
       if (box.top <= probe && box.bottom > probe) {
-        setNav(current >= 1 && current <= 3 ? 'dark' : 'light');
+        setNav(current >= 1 && current <= 4 ? 'dark' : 'light');
         return;
       }
     }
