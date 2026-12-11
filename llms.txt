@@ -1,0 +1,19 @@
+# Pull Up
+
+> Pull Up is an iPhone app that locks your distracting apps around each gym session. Check in at your gym to unlock them.
+
+Pull Up is coming soon to the App Store. It's an app blocker for getting to the gym, not a pull-up workout app.
+
+How it works:
+
+- Before your workout, Pull Up locks the apps you pick, like TikTok, Instagram and YouTube.
+- At the gym, you check in. Pull Up confirms you're there by location.
+- After your workout, your apps unlock.
+- A day streak and Home Screen widgets track the days you show up.
+
+## Pages
+
+- [Home](https://pullupgym.app/): what Pull Up does, step by step
+- [Support](https://pullupgym.app/support/): help and contact, support@pullupgym.app
+- [Privacy Policy](https://pullupgym.app/privacy/)
+- [Terms and Conditions](https://pullupgym.app/terms/)

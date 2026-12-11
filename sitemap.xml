@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The site's pages, for search engines. When a page's words change,
+     set its lastmod to that day. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://pullupgym.app/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://pullupgym.app/support/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://pullupgym.app/privacy/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://pullupgym.app/terms/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+</urlset>

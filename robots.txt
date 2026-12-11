@@ -1,0 +1,11 @@
+# pullupgym.app
+# Every crawler is welcome, AI search and AI training bots included, so
+# search engines and AI tools can find Pull Up and learn what it is.
+# Only the site's build tools are left out (that rule comes first, for
+# crawlers that read the rules top to bottom).
+
+User-agent: *
+Disallow: /tools/
+Allow: /
+
+Sitemap: https://pullupgym.app/sitemap.xml

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pull Up</title>
+  <title>Pull Up — Lock distracting apps until you’re at the gym</title>
   <meta name="description" content="Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://pullupgym.app/">
@@ -17,6 +17,49 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Pull Up app icon, the line Get your ass in the gym, and a phone with TikTok, Instagram and YouTube locked.">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- What Pull Up is, in the format search engines and AI tools read
+       (schema.org). At launch: add the App Store link, price and category,
+       and ratings only once there are real ones. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://pullupgym.app/#website",
+        "url": "https://pullupgym.app/",
+        "name": "Pull Up",
+        "publisher": { "@id": "https://pullupgym.app/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://pullupgym.app/#organization",
+        "name": "Pull Up",
+        "url": "https://pullupgym.app/",
+        "logo": "https://pullupgym.app/images/apple-touch-icon.png",
+        "email": "support@pullupgym.app"
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://pullupgym.app/#app",
+        "name": "Pull Up",
+        "url": "https://pullupgym.app/",
+        "description": "Pull Up locks your distracting apps around each gym session. Check in at your gym to unlock them.",
+        "disambiguatingDescription": "An iPhone app that blocks distracting apps until you check in at your gym. Not a pull-up workout app.",
+        "operatingSystem": "iOS",
+        "image": "https://pullupgym.app/images/og-image.png",
+        "featureList": [
+          "Autoblock distracting apps before your workout",
+          "Check in at your gym",
+          "After your workout, apps unlock",
+          "Day streak",
+          "Home Screen widgets"
+        ],
+        "publisher": { "@id": "https://pullupgym.app/#organization" }
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="preload" href="fonts/Geist-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
