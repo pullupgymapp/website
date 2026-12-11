@@ -3,9 +3,10 @@
    the 402-wide ones: var(--u) is one Figma pixel (see styles.css).
 
    Motion only runs when the page head adds html.motion (not with Reduce
-   Motion on). Then the hero and the five steps are one picture, the stage,
-   that holds while you scroll: home.js moves it from step to step (.is-s0 to
-   .is-s5) and the phone rises into it from the hero by itself (it is sticky).
+   Motion on). Then the hero and the five steps are one picture, the stage:
+   the phone rises into it from the hero by itself (it is sticky) and stays
+   put while each step's words and apps scroll past it. home.js moves them
+   and changes the step (.is-s0 to .is-s5) as a step's words reach the middle.
    Without motion each step is its own still picture, as in Figma, drawn by
    the same .is-s1 to .is-s5 rules. */
 
@@ -318,8 +319,8 @@
 }
 
 /* A bar for each step under its part of the pill: white on the dark pill and
-   ink on the white thumb. The steps so far are full, and the one on show
-   fills over its time (home.js sets it) */
+   ink on the white thumb. The steps so far are full, and the one you're on
+   fills as you scroll through it (home.js sets it) */
 .seg-bars {
   position: absolute;
   left: 18px;
@@ -363,23 +364,6 @@
 .seg-bars i::after {
   transform: scaleX(var(--p, 0));
   transform-origin: left;
-}
-
-.seg-bars i.is-done {
-  --p: 1;
-}
-
-.seg-bars i.is-now::after {
-  animation: step-fill var(--step-time, 4s) linear both;
-}
-
-.stage.is-paused .seg-bars i.is-now::after {
-  animation-play-state: paused;
-}
-
-@keyframes step-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 /* The still pictures' pills: full up to their own step */
@@ -1162,8 +1146,9 @@
 
 /* The story. --s scales the 1440 x 900 stage to fit the window; the stage's
    phone rests --rest from the top, and the hero is as tall as the phone has
-   to rise to get there (--y1). Then the stage is one screen (the tail) where
-   the steps play by themselves (home.js), and it scrolls on like any page. */
+   to rise to get there (--y1). Then the steps' words scroll past the phone,
+   about one --beat of scrolling apart, and the stage lets go once the last
+   ones are in place. */
 .stage-wrap,
 .hand-wrap,
 .story-tail {
@@ -1177,6 +1162,7 @@
   --rest: calc(var(--comp-top) + 125 * var(--s));
   --hero-hand: calc(676 * var(--u));
   --y1: max(80px, var(--hero-hand) - var(--rest));
+  --beat: calc(var(--vh) * 0.75);
   position: relative;
   overflow: clip;
   background: #fff;
@@ -1236,9 +1222,11 @@
   top: 0;
 }
 
+/* The scrolling after the hero: 3.95 beats, where the last words sit (BEAT_AT
+   in home.js), then the stage's own screen as it leaves */
 .motion .story-tail {
   display: block;
-  height: var(--vh);
+  height: calc(var(--vh) + 3.95 * var(--beat));
 }
 
 .motion .hero {
@@ -1281,29 +1269,51 @@
   display: none;
 }
 
-/* What changes between steps, and how */
+/* What changes between steps, and how. Each beat (a step's words and apps;
+   steps 2 and 3 share one) is a layer the size of the stage that home.js
+   moves up and fades as you scroll. Each reminder has a layer of its own,
+   which moves with its beat on computers and stays on the phone on phones */
+.motion .stage .comp {
+  transition: opacity 0.4s ease;
+}
+
+.motion .stage.is-s0 .comp {
+  opacity: 0;
+}
+
+.motion .stage .beats,
+.motion .stage .beat,
+.motion .stage .notif-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.motion .stage .beat {
+  opacity: 0;
+}
+
+.motion .stage .beat,
+.motion .stage .notif-layer {
+  will-change: transform;
+}
+
 .motion .hand-track .hand-screen {
   transition: opacity 0.5s ease;
 }
 
-.motion .stage .comp-title {
-  opacity: 0;
-  transform: translateY(calc(16 * var(--s)));
-  transition: opacity 0.35s ease, transform 0.6s var(--ease-out);
+/* The last words are white while they come up over the black, and turn ink
+   as the page turns white */
+.motion .stage .t4 {
+  color: #fff;
+  transition: color 0.6s ease;
 }
 
-.motion .stage.is-s1 .t1,
-.motion .stage.is-s2 .t2,
-.motion .stage.is-s3 .t2,
-.motion .stage.is-s4 .t3,
 .motion .stage.is-s5 .t4 {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.15s;
+  color: var(--ink);
 }
 
-/* One thing at a time: a step's screen changes first, then its own pieces
-   come in (0.3 s later); anything leaving just fades, straight away */
+/* One thing at a time: a step's screen changes first, then its reminder
+   comes in (0.3 s later); anything leaving just fades, straight away */
 .motion .stage .notif {
   transform: translateY(calc(-14 * var(--k))) scale(0.97);
   transition: opacity 0.25s ease, transform 0s linear 0.25s;
@@ -1316,23 +1326,22 @@
   transition-delay: 0.3s;
 }
 
-/* The apps pop in one after another; at step 2 they lock one after another
-   once the reminder is in; at step 5 they come back still locked, then
+/* The apps come up with their words. At step 2 they lock one after another
+   once the reminder is in, and at step 3 they leave with it, so only the
+   words and the countdown stay; at step 5 they come up still locked, then
    unlock together */
 .motion .stage .tile-instagram { --lag: 0.12s; }
 .motion .stage .tile-youtube { --lag: 0.24s; }
 
 .motion .stage .tile {
-  transform: scale(0.6);
-  transition: opacity 0.25s ease, transform 0s linear 0.25s;
+  opacity: 1;
+  transition: opacity 0.25s ease;
 }
 
-.motion .stage.is-s1 .tile,
-.motion .stage.is-s2 .tile,
-.motion .stage.is-s5 .tile {
-  transform: none;
-  transition: opacity 0.4s ease, transform var(--spring-time) var(--spring);
-  transition-delay: calc(0.3s + var(--lag, 0s) / 2);
+.motion .stage.is-s3 .b2 .tile,
+.motion .stage.is-s4 .b2 .tile,
+.motion .stage.is-s5 .b2 .tile {
+  opacity: 0;
 }
 
 .motion .stage .tile-face {
@@ -1351,16 +1360,6 @@
 .motion .stage.is-s2 .tile-icon::after,
 .motion .stage.is-s2 .tile-badge {
   transition-delay: calc(0.7s + var(--lag, 0s));
-}
-
-/* Hidden at steps 3 and 4: lock again only once they have faded out */
-.motion .stage.is-s3 .tile-face,
-.motion .stage.is-s3 .tile-icon::after,
-.motion .stage.is-s3 .tile-badge,
-.motion .stage.is-s4 .tile-face,
-.motion .stage.is-s4 .tile-icon::after,
-.motion .stage.is-s4 .tile-badge {
-  transition-delay: 0.25s;
 }
 
 .motion .stage.is-s5 .tile-face,
@@ -1394,68 +1393,6 @@
 
 .motion .stage .seg-bars {
   transition: color 0.3s ease;
-}
-
-/* A round button as tall as the pill pauses the story, plays it, and plays it
-   again once it has ended: beside the pill on computers, above its right end
-   on phones. It comes and goes with the pill */
-.story-play {
-  display: none;
-}
-
-.motion .stage .story-play {
-  position: absolute;
-  left: calc(50% + 215px); /* half the pill (406px) and a 12px gap */
-  bottom: 36px;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(22, 22, 22, 0.82);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 10px 30px rgba(0, 0, 0, 0.22);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
-  transition: opacity 0.35s ease, transform 0.5s var(--ease-out), visibility 0s linear 0.5s;
-}
-
-.motion .stage:not(.is-s0) .story-play {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-  pointer-events: auto;
-}
-
-.story-play svg {
-  grid-area: 1 / 1;
-  fill: currentColor;
-}
-
-.story-play .i-play,
-.story-play .i-again,
-.story-play.is-paused .i-pause,
-.story-play.is-ended .i-pause {
-  display: none;
-}
-
-.story-play.is-paused .i-play,
-.story-play.is-ended .i-again {
-  display: block;
-}
-
-.story-play:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
 }
 
 /* The film grows from 90% to full size as it comes up */
@@ -1524,13 +1461,15 @@
 @media (max-width: 734px) {
   /* On phones the stage is the whole screen: the headline stays full size and
      the pictures below it shrink on short screens (--ku), so the top three
-     quarters of the phone's screen stay above the pill */
+     quarters of the phone's screen stay above the pill. The words only rise a
+     little (home.js), so the beats are closer together */
   .motion .story {
     --ku: min(var(--u), clamp(0.6px, (var(--vh) - 298px) / 447.5, 1px));
     --art-top: max(222 * var(--u), var(--vh) - 747 * var(--ku));
     --comp-top: 0px;
     --rest: calc(var(--art-top) + 84 * var(--ku));
     --hero-hand: calc(518 * var(--u));
+    --beat: calc(var(--vh) * 0.6);
   }
 
   .motion .stage-hand {
@@ -1538,12 +1477,11 @@
     left: calc(50% - 276.35 * var(--ku));
   }
 
-  .motion .stage .story-play {
-    left: auto;
-    right: calc(50% - 163.5px); /* the pill's right end (327px wide) */
-    bottom: 82px; /* 10px above the pill */
-    width: 48px;
-    height: 48px;
+  /* The apps rise out from behind the top of the phone: they fade out over
+     the gap between where they sit and the phone */
+  .motion .stage .beats {
+    -webkit-mask-image: linear-gradient(#000 calc(var(--rest) - 12 * var(--ku)), transparent var(--rest));
+    mask-image: linear-gradient(#000 calc(var(--rest) - 12 * var(--ku)), transparent var(--rest));
   }
 
   .motion .reveal {
