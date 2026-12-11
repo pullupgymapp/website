@@ -186,15 +186,12 @@
   transform: none;
 }
 
+/* Each step shows only its own pieces: the apps at steps 1, 2 and 5 (they
+   stay locked while hidden at steps 3 and 4) */
 .is-s1 .tile,
 .is-s2 .tile,
-.is-s3 .tile,
 .is-s5 .tile {
   opacity: 1;
-}
-
-.is-s4 .tile {
-  opacity: 0.2;
 }
 
 .notif {
@@ -258,28 +255,10 @@
   letter-spacing: calc(-0.2 * var(--k));
 }
 
-/* How strongly each reminder shows on each step */
-.is-s1 .notif {
-  opacity: 0.2;
-}
-
-.is-s2 .n1,
+/* One reminder, only on its own step */
 .is-s2 .n2,
-.is-s3 .n1,
-.is-s3 .n2,
 .is-s4 .n3 {
   opacity: 1;
-}
-
-.is-s2 .n3,
-.is-s3 .n3,
-.is-s4 .n1,
-.is-s4 .n2 {
-  opacity: 0.2;
-}
-
-.is-s5 .notif {
-  opacity: 0.45;
 }
 
 /* Before the gym | At the gym | After the gym */
@@ -446,11 +425,6 @@
 
 .comp .notif {
   --k: var(--s);
-}
-
-.comp .n1 {
-  left: calc(920 * var(--s));
-  top: calc(168 * var(--s));
 }
 
 .comp .n2 {
@@ -894,10 +868,6 @@
     top: calc(var(--art-top) + 104 * var(--ku));
   }
 
-  .comp .n1 {
-    display: none;
-  }
-
   .comp .tile {
     --k: calc(0.5714 * var(--ku));
     top: calc(var(--art-top) + 8 * var(--ku));
@@ -923,19 +893,6 @@
     width: auto;
     font-size: calc(34 * var(--u));
     line-height: calc(40 * var(--u));
-  }
-
-  /* One reminder at a time, over the top of the phone */
-  .is-s1 .notif,
-  .is-s5 .notif,
-  .is-s2 .n3,
-  .is-s3 .n3,
-  .is-s4 .n2 {
-    opacity: 0;
-  }
-
-  .is-s4 .tile {
-    opacity: 0.25;
   }
 
   .step-pill {
@@ -1256,27 +1213,37 @@
   transition-delay: 0.15s;
 }
 
+/* One thing at a time: a step's screen changes first, then its own pieces
+   come in (0.3 s later); anything leaving just fades, straight away */
 .motion .stage .notif {
   transform: translateY(calc(-14 * var(--k))) scale(0.97);
-  transition: opacity 0.45s ease, transform var(--spring-time) var(--spring);
+  transition: opacity 0.25s ease, transform 0s linear 0.25s;
 }
 
-.motion .stage:not(.is-s0) .notif {
+.motion .stage.is-s2 .n2,
+.motion .stage.is-s4 .n3 {
   transform: none;
+  transition: opacity 0.45s ease, transform var(--spring-time) var(--spring);
+  transition-delay: 0.3s;
 }
 
-/* The apps pop in, then lock one after another (and unlock together) */
+/* The apps pop in one after another; at step 2 they lock one after another
+   once the reminder is in; at step 5 they come back still locked, then
+   unlock together */
 .motion .stage .tile-instagram { --lag: 0.12s; }
 .motion .stage .tile-youtube { --lag: 0.24s; }
 
 .motion .stage .tile {
   transform: scale(0.6);
-  transition: opacity 0.4s ease, transform var(--spring-time) var(--spring);
-  transition-delay: calc(var(--lag, 0s) / 2);
+  transition: opacity 0.25s ease, transform 0s linear 0.25s;
 }
 
-.motion .stage:not(.is-s0) .tile {
+.motion .stage.is-s1 .tile,
+.motion .stage.is-s2 .tile,
+.motion .stage.is-s5 .tile {
   transform: none;
+  transition: opacity 0.4s ease, transform var(--spring-time) var(--spring);
+  transition-delay: calc(0.3s + var(--lag, 0s) / 2);
 }
 
 .motion .stage .tile-face {
@@ -1294,7 +1261,23 @@
 .motion .stage.is-s2 .tile-face,
 .motion .stage.is-s2 .tile-icon::after,
 .motion .stage.is-s2 .tile-badge {
-  transition-delay: calc(0.2s + var(--lag, 0s));
+  transition-delay: calc(0.7s + var(--lag, 0s));
+}
+
+/* Hidden at steps 3 and 4: lock again only once they have faded out */
+.motion .stage.is-s3 .tile-face,
+.motion .stage.is-s3 .tile-icon::after,
+.motion .stage.is-s3 .tile-badge,
+.motion .stage.is-s4 .tile-face,
+.motion .stage.is-s4 .tile-icon::after,
+.motion .stage.is-s4 .tile-badge {
+  transition-delay: 0.25s;
+}
+
+.motion .stage.is-s5 .tile-face,
+.motion .stage.is-s5 .tile-icon::after,
+.motion .stage.is-s5 .tile-badge {
+  transition-delay: 1s;
 }
 
 .motion .stage .step-pill {
