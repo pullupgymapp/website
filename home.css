@@ -317,8 +317,9 @@
   outline-offset: 2px;
 }
 
-/* A bar for each step under its part of the pill, in the part's own colour:
-   the steps so far are full and the one you're on fills as you scroll */
+/* A bar for each step under its part of the pill: white on the dark pill and
+   ink on the white thumb. The steps so far are full, and the one on show
+   fills over its time (home.js sets it) */
 .seg-bars {
   position: absolute;
   left: 18px;
@@ -326,14 +327,25 @@
   bottom: 7px;
   display: flex;
   gap: 4px;
-  height: 2px;
+  height: 3px;
+  color: #fff;
+}
+
+.seg.on .seg-bars,
+.is-s0 .seg-1 .seg-bars,
+.is-s1 .seg-1 .seg-bars,
+.is-s2 .seg-1 .seg-bars,
+.is-s3 .seg-1 .seg-bars,
+.is-s4 .seg-2 .seg-bars,
+.is-s5 .seg-3 .seg-bars {
+  color: var(--ink);
 }
 
 .seg-bars i {
   position: relative;
   flex: 1;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: 1.5px;
 }
 
 .seg-bars i::before,
@@ -351,6 +363,23 @@
 .seg-bars i::after {
   transform: scaleX(var(--p, 0));
   transform-origin: left;
+}
+
+.seg-bars i.is-done {
+  --p: 1;
+}
+
+.seg-bars i.is-now::after {
+  animation: step-fill var(--step-time, 4s) linear both;
+}
+
+.stage.is-paused .seg-bars i.is-now::after {
+  animation-play-state: paused;
+}
+
+@keyframes step-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* The still pictures' pills: full up to their own step */
@@ -1133,7 +1162,8 @@
 
 /* The story. --s scales the 1440 x 900 stage to fit the window; the stage's
    phone rests --rest from the top, and the hero is as tall as the phone has
-   to rise to get there (--y1); then each step lasts --step of scrolling. */
+   to rise to get there (--y1). Then the stage is one screen (the tail) where
+   the steps play by themselves (home.js), and it scrolls on like any page. */
 .stage-wrap,
 .hand-wrap,
 .story-tail {
@@ -1147,7 +1177,6 @@
   --rest: calc(var(--comp-top) + 125 * var(--s));
   --hero-hand: calc(676 * var(--u));
   --y1: max(80px, var(--hero-hand) - var(--rest));
-  --step: calc(var(--vh) * 0.9);
   position: relative;
   overflow: clip;
   background: #fff;
@@ -1230,12 +1259,17 @@
   opacity: 0;
 }
 
-/* The step blocks only set how long each step lasts; their headings and
-   picture descriptions stay for screen readers */
+/* The stage shows the steps, so their blocks are only read out by screen
+   readers: their headings and picture descriptions stay, out of sight */
 .motion .step {
-  height: var(--step);
-  overflow: visible;
-  background: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .motion .step .comp {
@@ -1358,14 +1392,18 @@
   transition: color 0.3s ease;
 }
 
-/* Two seconds after scrolling stops, a round arrow as tall as the pill points on
-   to the next step: beside the pill on computers, above its right end on phones.
-   It goes as soon as you scroll */
-.step-next {
+.motion .stage .seg-bars {
+  transition: color 0.3s ease;
+}
+
+/* A round button as tall as the pill pauses the story, plays it, and plays it
+   again once it has ended: beside the pill on computers, above its right end
+   on phones. It comes and goes with the pill */
+.story-play {
   display: none;
 }
 
-.motion .stage .step-next {
+.motion .stage .story-play {
   position: absolute;
   left: calc(50% + 215px); /* half the pill (406px) and a 12px gap */
   bottom: 36px;
@@ -1386,36 +1424,38 @@
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.5s var(--ease-out), visibility 0s linear 0.5s;
 }
 
-.motion .stage .step-next.is-shown {
+.motion .stage:not(.is-s0) .story-play {
   opacity: 1;
   visibility: visible;
   transform: none;
+  transition-delay: 0s;
   pointer-events: auto;
-  transition: opacity 0.45s ease, transform var(--spring-time) var(--spring);
 }
 
-.motion .stage .step-next.is-shown svg {
-  animation: nudge 1.8s ease-in-out 0.5s infinite;
+.story-play svg {
+  grid-area: 1 / 1;
+  fill: currentColor;
 }
 
-.step-next:focus-visible {
+.story-play .i-play,
+.story-play .i-again,
+.story-play.is-paused .i-pause,
+.story-play.is-ended .i-pause {
+  display: none;
+}
+
+.story-play.is-paused .i-play,
+.story-play.is-ended .i-again {
+  display: block;
+}
+
+.story-play:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
-}
-
-@keyframes nudge {
-  0%,
-  100% {
-    transform: none;
-  }
-
-  50% {
-    transform: translateY(3px);
-  }
 }
 
 /* The film grows from 90% to full size as it comes up */
@@ -1491,7 +1531,6 @@
     --comp-top: 0px;
     --rest: calc(var(--art-top) + 84 * var(--ku));
     --hero-hand: calc(518 * var(--u));
-    --step: calc(var(--vh) * 0.85);
   }
 
   .motion .stage-hand {
@@ -1499,7 +1538,7 @@
     left: calc(50% - 276.35 * var(--ku));
   }
 
-  .motion .stage .step-next {
+  .motion .stage .story-play {
     left: auto;
     right: calc(50% - 163.5px); /* the pill's right end (327px wide) */
     bottom: 82px; /* 10px above the pill */

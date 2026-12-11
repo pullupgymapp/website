@@ -49,9 +49,10 @@
 
   <main>
     <!-- The hero and the five steps. With motion they are one picture (the
-         stage) that holds while you scroll, and the hero's phone rises into
-         it; the hero and step blocks below then only set the scroll length.
-         Without motion each step is its own still picture, as in Figma. -->
+         stage): the hero's phone rises into it as you scroll, then the five
+         steps play there by themselves, like Stories, and the step blocks
+         below are only read out by screen readers. Without motion each step
+         is its own still picture, as in Figma. -->
     <section class="story" data-story>
       <div class="stage-wrap">
         <div class="stage is-s0">
@@ -84,8 +85,10 @@
             <a class="seg seg-2" href="#step-4">At the gym<span class="seg-bars" aria-hidden="true"><i></i></span></a>
             <a class="seg seg-3" href="#step-5">After the gym<span class="seg-bars" aria-hidden="true"><i></i></span></a>
           </nav>
-          <button class="step-next" type="button" aria-label="Next step">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button class="story-play" type="button" aria-label="Pause the story">
+            <svg class="i-pause" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5"/><rect x="12" y="3" width="4" height="14" rx="1.5"/></svg>
+            <svg class="i-play" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l12.5-7.5z"/></svg>
+            <svg class="i-again" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.8 7A6 6 0 1 0 10 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.6 1.6 10 4l2.6 2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
       </div>

@@ -27,30 +27,32 @@
     else query.addListener(handler);
   }
 
-  /* ---------- The steps: the stage moves to the step you've scrolled to ---------- */
+  /* ---------- The story: the hero's phone rises into the stage as you scroll,
+     then the five steps play there by themselves, like Stories. The bar of the
+     step on show fills over its time and the step moves on when it's full; the
+     pill's parts jump to their step, and the round button pauses, plays and
+     plays again. It runs only while half the stage or more is on screen ---------- */
 
   var story = motion ? document.querySelector('[data-story]') : null;
   var stage = story && story.querySelector('.stage');
   var handTrack = story && story.querySelector('.hand-track');
+  var tail = story && story.querySelector('.story-tail');
   var steps = story ? all('.step', story) : [];
-  var stepLinks = stage ? all('.step-pill a', stage) : [];
+  var pill = stage && stage.querySelector('.step-pill');
+  var stepLinks = pill ? all('a', pill) : [];
+  var bars = pill ? all('.seg-bars i', pill) : []; // one per step, in order
+  var playButton = stage && stage.querySelector('.story-play');
   var LINK_FOR_STEP = [-1, 0, 0, 0, 1, 2]; // the pill part each step lights up
-  var bars = stage ? all('.seg-bars i', stage) : []; // one per step, in order
-  var barValues = [];
-  var next = stage && stage.querySelector('.step-next');
-  var nextTimer = 0;
-  var starts = [];
-  var heights = [];
-  var current = 0;
+  var STEP_FOR_LINK = [1, 4, 5];           // the step each pill part starts at
+  var STEP_SECONDS = [4, 5, 4, 4.5, 4.5];  // how long each step stays on
+  var start = 0;       // where the story starts: the hero's phone is in place
+  var current = 0;     // the step on show; 0 is the hero
+  var wantPlay = true; // false while the button has it paused
+  var inView = false;  // half the stage or more on screen
+  var ended = false;   // the last step has had its time
 
   function measureStory() {
-    var y = window.pageYOffset;
-    starts = steps.map(function (step) {
-      return step.getBoundingClientRect().top + y;
-    });
-    heights = steps.map(function (step) {
-      return step.offsetHeight;
-    });
+    start = tail.getBoundingClientRect().top + window.pageYOffset;
   }
 
   function setStep(n) {
@@ -66,65 +68,92 @@
       else link.removeAttribute('aria-current');
     });
     updateFeed();
+    queue(); // the top bar's colour follows the step
+  }
+
+  function running() {
+    return current > 0 && wantPlay && inView && !ended && !document.hidden;
+  }
+
+  function render() {
+    stage.classList.toggle('is-paused', !running());
+    playButton.classList.toggle('is-paused', !wantPlay && !ended);
+    playButton.classList.toggle('is-ended', ended);
+    playButton.setAttribute('aria-label', ended ? 'Play the story again' : wantPlay ? 'Pause the story' : 'Play the story');
+    updateFeed();
+  }
+
+  // Show step n and fill its bar from empty; the bars before it stay full
+  function goTo(n) {
+    ended = false;
+    setStep(n);
+    pill.style.setProperty('--step-time', STEP_SECONDS[n - 1] + 's');
+    bars.forEach(function (bar, i) {
+      bar.classList.remove('is-now');
+      bar.classList.toggle('is-done', i < n - 1);
+    });
+    void pill.offsetWidth; // so the fill starts over, even on the same step
+    bars[n - 1].classList.add('is-now');
+    render();
   }
 
   function updateStory() {
-    var y = window.pageYOffset;
-    var n = 0;
-    for (var i = 0; i < starts.length; i++) {
-      if (y >= starts[i] - 1) n = i + 1;
+    // Back up in the hero: the story starts over next time
+    if (window.pageYOffset < start - 1) {
+      if (!current) return;
+      setStep(0);
+      wantPlay = true;
+      ended = false;
+      bars.forEach(function (bar) { bar.classList.remove('is-now', 'is-done'); });
+      render();
+      return;
     }
-    setStep(n);
-    updateBars(y);
-  }
-
-  // Each step's bar in the pill fills as you scroll through the step
-  function updateBars(y) {
-    bars.forEach(function (bar, i) {
-      var value = clamp((y - starts[i]) / (heights[i] || 1)).toFixed(3);
-      if (value === barValues[i]) return;
-      barValues[i] = value;
-      bar.style.setProperty('--p', value);
-    });
-  }
-
-  // Two seconds after scrolling stops, the arrow above the pill points on to the
-  // next step (from the last one, to the film), while the stage is still pinned
-  function showNext() {
-    if (current < 1 || story.getBoundingClientRect().bottom < window.innerHeight - 1) return;
-    next.setAttribute('aria-label', current < steps.length ? 'Next step' : 'Go to the film');
-    next.classList.add('is-shown');
-  }
-
-  function restartNext() {
-    clearTimeout(nextTimer);
-    next.classList.remove('is-shown');
-    nextTimer = setTimeout(showNext, 2000);
+    var box = stage.getBoundingClientRect();
+    var seen = (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / box.height >= 0.5;
+    if (!current) {
+      inView = seen;
+      goTo(1);
+    } else if (seen !== inView) {
+      inView = seen;
+      render();
+    }
   }
 
   if (stage) {
-    // The pill's parts take you to the start of their step
-    stage.querySelector('.step-pill').addEventListener('click', function (event) {
-      var link = event.target.closest && event.target.closest('a');
-      var target = link && document.querySelector(link.getAttribute('href'));
-      if (!target) return;
+    // A step's bar is full: on to the next step, or the story has ended
+    pill.addEventListener('animationend', function (event) {
+      if (event.animationName !== 'step-fill' || event.target !== bars[current - 1]) return;
+      if (current < steps.length) {
+        goTo(current + 1);
+      } else {
+        ended = true;
+        bars[current - 1].classList.replace('is-now', 'is-done');
+        render();
+      }
+    });
+
+    // The pill's parts jump to their first step
+    pill.addEventListener('click', function (event) {
+      var i = stepLinks.indexOf(event.target.closest ? event.target.closest('a') : null);
+      if (i < 0) return;
       event.preventDefault();
-      window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset + 1, behavior: 'smooth' });
+      goTo(STEP_FOR_LINK[i]);
     });
+
+    playButton.addEventListener('click', function () {
+      if (ended) {
+        wantPlay = true;
+        goTo(1);
+      } else {
+        wantPlay = !wantPlay;
+        render();
+      }
+    });
+
+    document.addEventListener('visibilitychange', render);
   }
 
-  if (next) {
-    next.addEventListener('click', function () {
-      var filmSection = document.querySelector('.film-section');
-      var top = current < steps.length ? starts[current] + 1
-        : filmSection ? filmSection.getBoundingClientRect().top + window.pageYOffset : window.pageYOffset;
-      window.scrollTo({ top: top, behavior: 'smooth' });
-    });
-    window.addEventListener('scroll', restartNext, { passive: true });
-    restartNext();
-  }
-
-  /* ---------- The feed in the phone: a short loop that plays only at step 1 ---------- */
+  /* ---------- The feed in the phone: a short loop that plays only while step 1 does ---------- */
 
   var feed = handTrack && handTrack.querySelector('.hs-feed');
   var feedVideo = feed && feed.querySelector('video');
@@ -139,23 +168,20 @@
   function updateFeed() {
     if (!feedVideo) return;
     clearTimeout(feedPause);
-    if (current === 1) {
+    if (current === 1 && running()) {
       loadFeed();
       var playing = feedVideo.play();
       // Refused (Low Power Mode, autoplay turned off): the still stays
       if (playing && playing.catch) playing.catch(function () {});
     } else if (!feedVideo.paused) {
-      // Pause once the next screen has faded in over it
-      feedPause = setTimeout(function () { feedVideo.pause(); }, 600);
+      // Paused on step 1: straight away; on to step 2: once its screen has faded in over it
+      feedPause = setTimeout(function () { feedVideo.pause(); }, current === 1 ? 0 : 600);
     }
   }
 
   if (feedVideo) {
     feedVideo.addEventListener('playing', function () {
       feed.classList.add('playing');
-    });
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) updateFeed();
     });
     // Load it once the page is in, so it's ready by step 1
     if (document.readyState === 'complete') loadFeed();
