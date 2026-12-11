@@ -35,13 +35,21 @@
   var steps = story ? all('.step', story) : [];
   var stepLinks = stage ? all('.step-pill a', stage) : [];
   var LINK_FOR_STEP = [-1, 0, 0, 0, 1, 2]; // the pill part each step lights up
+  var bars = stage ? all('.seg-bars i', stage) : []; // one per step, in order
+  var barValues = [];
+  var next = stage && stage.querySelector('.step-next');
+  var nextTimer = 0;
   var starts = [];
+  var heights = [];
   var current = 0;
 
   function measureStory() {
     var y = window.pageYOffset;
     starts = steps.map(function (step) {
       return step.getBoundingClientRect().top + y;
+    });
+    heights = steps.map(function (step) {
+      return step.offsetHeight;
     });
   }
 
@@ -67,6 +75,31 @@
       if (y >= starts[i] - 1) n = i + 1;
     }
     setStep(n);
+    updateBars(y);
+  }
+
+  // Each step's bar in the pill fills as you scroll through the step
+  function updateBars(y) {
+    bars.forEach(function (bar, i) {
+      var value = clamp((y - starts[i]) / (heights[i] || 1)).toFixed(3);
+      if (value === barValues[i]) return;
+      barValues[i] = value;
+      bar.style.setProperty('--p', value);
+    });
+  }
+
+  // Two seconds after scrolling stops, the arrow above the pill points on to the
+  // next step (from the last one, to the film), while the stage is still pinned
+  function showNext() {
+    if (current < 1 || story.getBoundingClientRect().bottom < window.innerHeight - 1) return;
+    next.setAttribute('aria-label', current < steps.length ? 'Next step' : 'Go to the film');
+    next.classList.add('is-shown');
+  }
+
+  function restartNext() {
+    clearTimeout(nextTimer);
+    next.classList.remove('is-shown');
+    nextTimer = setTimeout(showNext, 2000);
   }
 
   if (stage) {
@@ -78,6 +111,17 @@
       event.preventDefault();
       window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset + 1, behavior: 'smooth' });
     });
+  }
+
+  if (next) {
+    next.addEventListener('click', function () {
+      var filmSection = document.querySelector('.film-section');
+      var top = current < steps.length ? starts[current] + 1
+        : filmSection ? filmSection.getBoundingClientRect().top + window.pageYOffset : window.pageYOffset;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', restartNext, { passive: true });
+    restartNext();
   }
 
   /* ---------- The feed in the phone: a short loop that plays only at step 1 ---------- */

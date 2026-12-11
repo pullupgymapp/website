@@ -285,7 +285,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: 44px;
+  padding-bottom: 8px;
   border-radius: 100px;
   color: rgba(255, 255, 255, 0.62);
   font-weight: 500;
@@ -316,13 +317,59 @@
   outline-offset: 2px;
 }
 
+/* A bar for each step under its part of the pill, in the part's own colour:
+   the steps so far are full and the one you're on fills as you scroll */
+.seg-bars {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 7px;
+  display: flex;
+  gap: 4px;
+  height: 2px;
+}
+
+.seg-bars i {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.seg-bars i::before,
+.seg-bars i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+
+.seg-bars i::before {
+  opacity: 0.3;
+}
+
+.seg-bars i::after {
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+/* The still pictures' pills: full up to their own step */
+.step.is-s1 .seg-1 i:first-child,
+.step.is-s2 .seg-1 i:nth-child(-n+2),
+.step.is-s3 .seg-1 i,
+.step.is-s4 .seg-1 i,
+.step.is-s4 .seg-2 i,
+.step.is-s5 .seg i {
+  --p: 1;
+}
+
 /* The stage's pill: a white thumb under the part you're on */
 .step-thumb {
   position: absolute;
   left: 6px;
   top: 6px;
   width: 144px;
-  height: 40px;
+  height: 44px;
   border-radius: 100px;
   background: #fff;
 }
@@ -906,7 +953,8 @@
   }
 
   .seg {
-    height: 34px;
+    height: 38px;
+    padding-bottom: 7px;
     font-size: 13px;
     line-height: 18px;
   }
@@ -915,11 +963,18 @@
   .seg-2 { width: 91px; }
   .seg-3 { width: 108px; }
 
+  .seg-bars {
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
+    gap: 3px;
+  }
+
   .step-thumb {
     left: 5px;
     top: 5px;
     width: 118px;
-    height: 34px;
+    height: 38px;
   }
 
   .is-s4 .step-thumb {
@@ -1303,6 +1358,66 @@
   transition: color 0.3s ease;
 }
 
+/* Two seconds after scrolling stops, a round arrow as tall as the pill points on
+   to the next step: beside the pill on computers, above its right end on phones.
+   It goes as soon as you scroll */
+.step-next {
+  display: none;
+}
+
+.motion .stage .step-next {
+  position: absolute;
+  left: calc(50% + 215px); /* half the pill (406px) and a 12px gap */
+  bottom: 36px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(22, 22, 22, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.motion .stage .step-next.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 0.45s ease, transform var(--spring-time) var(--spring);
+}
+
+.motion .stage .step-next.is-shown svg {
+  animation: nudge 1.8s ease-in-out 0.5s infinite;
+}
+
+.step-next:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
 /* The film grows from 90% to full size as it comes up */
 .motion .film-frame {
   transform: scale(calc(0.9 + 0.1 * var(--grow, 0)));
@@ -1382,6 +1497,14 @@
   .motion .stage-hand {
     --k: calc(0.75 * var(--ku));
     left: calc(50% - 276.35 * var(--ku));
+  }
+
+  .motion .stage .step-next {
+    left: auto;
+    right: calc(50% - 163.5px); /* the pill's right end (327px wide) */
+    bottom: 82px; /* 10px above the pill */
+    width: 48px;
+    height: 48px;
   }
 
   .motion .reveal {
